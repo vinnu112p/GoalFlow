@@ -111,9 +111,9 @@ export default function OrgManagement() {
           {filtered.length === 0 ? (
             <EmptyState icon="👥" title="No users found" />
           ) : (
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="card overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b border-gray-100">
+                <thead style={{ background: 'var(--color-surface-2)', borderBottom: '1px solid var(--color-border)' }}>
                   <tr>
                     <th className="text-left py-3 px-5 text-xs font-semibold text-gray-500 uppercase">User</th>
                     <th className="text-left py-3 px-3 text-xs font-semibold text-gray-500 uppercase">Role</th>
@@ -130,7 +130,7 @@ export default function OrgManagement() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: i * 0.03 }}
-                      className="border-t border-gray-50 hover:bg-gray-50/50"
+                      className="transition-colors hover:bg-gray-50/10" style={{ borderTop: '1px solid var(--color-border)' }}
                     >
                       <td className="py-3 px-5">
                         <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export default function OrgManagement() {
                             {u.name?.[0]}
                           </div>
                           <div>
-                            <p className="font-medium text-gray-900">{u.name}</p>
+                            <p className="font-medium" style={{ color: 'var(--color-text-primary)' }}>{u.name}</p>
                             <p className="text-xs text-gray-400">{u.email}</p>
                           </div>
                         </div>

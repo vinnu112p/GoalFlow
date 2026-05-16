@@ -7,6 +7,7 @@ const achievementSchema = new mongoose.Schema(
     actualDate:     { type: Date, default: null },
     progressStatus: { type: String, enum: ['not_started', 'on_track', 'completed'], default: 'not_started' },
     progressScore:  { type: Number, default: 0 },
+    managerComment: { type: String, trim: true, default: null },
     loggedAt:       { type: Date, default: Date.now },
   },
   { _id: false }

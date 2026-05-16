@@ -9,6 +9,7 @@ const checkinRoutes = require('./routes/checkin.routes');
 const reportRoutes = require('./routes/report.routes');
 const adminRoutes = require('./routes/admin.routes');
 const userRoutes = require('./routes/user.routes');
+const { authLimiter, apiLimiter } = require('./middleware/rateLimit.middleware');
 
 const app = express();
 
@@ -23,7 +24,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/goals', goalRoutes);
 app.use('/api/checkins', checkinRoutes);
 app.use('/api/reports', reportRoutes);

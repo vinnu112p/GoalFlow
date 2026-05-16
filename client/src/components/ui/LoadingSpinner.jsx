@@ -1,20 +1,37 @@
 export const LoadingSpinner = ({ size = 'md', className = '' }) => {
-  const sizes = { sm: 'w-4 h-4', md: 'w-6 h-6', lg: 'w-10 h-10' };
+  const sizes = {
+    sm: 'w-3.5 h-3.5 border-[2px]',
+    md: 'w-5 h-5 border-[2.5px]',
+    lg: 'w-8 h-8 border-[3px]',
+    xl: 'w-12 h-12 border-[3.5px]',
+  };
+
   return (
-    <div className={`${sizes[size]} ${className}`}>
-      <svg className="animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-      </svg>
-    </div>
+    <div
+      className={`${sizes[size]} rounded-full animate-spin ${className}`}
+      style={{
+        borderColor: 'var(--color-border-strong)',
+        borderTopColor: 'var(--color-primary)',
+      }}
+    />
   );
 };
 
-export const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-screen bg-gray-50">
-    <div className="flex flex-col items-center gap-3">
-      <LoadingSpinner size="lg" />
-      <p className="text-sm text-gray-500">Loading GoalFlow...</p>
+// Skeleton shimmer component
+export const Skeleton = ({ className = '', height = 'h-4', width = 'w-full' }) => (
+  <div className={`skeleton ${height} ${width} ${className}`} />
+);
+
+// Card skeleton
+export const CardSkeleton = () => (
+  <div className="card p-5 space-y-4">
+    <div className="flex items-center gap-3">
+      <Skeleton height="h-10" width="w-10" className="rounded-xl" />
+      <div className="flex-1 space-y-2">
+        <Skeleton height="h-3" width="w-24" />
+        <Skeleton height="h-5" width="w-16" />
+      </div>
     </div>
+    <Skeleton height="h-2" />
   </div>
 );

@@ -51,13 +51,13 @@ const seed = async () => {
   const cycle = await Cycle.create({
     year: 2025,
     name: 'FY 2025-26',
-    goalSettingOpen: new Date('2025-05-01'),
-    goalSettingClose: new Date('2025-05-31'),
+    goalSettingOpen: new Date('2026-01-01'),
+    goalSettingClose: new Date('2026-12-31'),
     quarters: [
-      { name: 'Q1', opens: new Date('2025-07-01'), closes: new Date('2025-07-31') },
-      { name: 'Q2', opens: new Date('2025-10-01'), closes: new Date('2025-10-31') },
-      { name: 'Q3', opens: new Date('2026-01-01'), closes: new Date('2026-01-31') },
-      { name: 'Q4', opens: new Date('2026-03-01'), closes: new Date('2026-04-15') },
+      { name: 'Q1', opens: new Date('2026-01-01'), closes: new Date('2026-12-31') },
+      { name: 'Q2', opens: new Date('2026-10-01'), closes: new Date('2026-10-31') },
+      { name: 'Q3', opens: new Date('2027-01-01'), closes: new Date('2027-01-31') },
+      { name: 'Q4', opens: new Date('2027-03-01'), closes: new Date('2027-04-15') },
     ],
     isActive: true,
   });

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
-export const ProgressRing = ({ percent = 0, size = 64, strokeWidth = 6, color = '#4F46E5', label = '' }) => {
+export const ProgressRing = ({ percent = 0, size = 64, strokeWidth = 5, color = '#4A7BFF', label = '' }) => {
   const circleRef = useRef(null);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -16,32 +16,28 @@ export const ProgressRing = ({ percent = 0, size = 64, strokeWidth = 6, color = 
     );
   }, [percent, circumference]);
 
-  const getColor = () => {
-    if (percent >= 80) return '#10B981';
-    if (percent >= 50) return '#F59E0B';
-    return '#EF4444';
+  const getAutoColor = () => {
+    if (percent >= 80) return 'var(--color-success)';
+    if (percent >= 50) return 'var(--color-warning)';
+    return 'var(--color-danger)';
   };
 
-  const ringColor = color === 'auto' ? getColor() : color;
+  const ringColor = color === 'auto' ? getAutoColor() : color;
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         {/* Track */}
         <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
+          cx={size / 2} cy={size / 2} r={radius}
           fill="none"
-          stroke="#E5E7EB"
+          stroke="var(--color-border)"
           strokeWidth={strokeWidth}
         />
         {/* Progress */}
         <circle
           ref={circleRef}
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
+          cx={size / 2} cy={size / 2} r={radius}
           fill="none"
           stroke={ringColor}
           strokeWidth={strokeWidth}
@@ -51,10 +47,10 @@ export const ProgressRing = ({ percent = 0, size = 64, strokeWidth = 6, color = 
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xs font-bold text-gray-800" style={{ fontSize: size < 56 ? 10 : 12 }}>
+        <span className="font-bold" style={{ fontSize: size < 52 ? 9 : 11, color: 'var(--color-text-primary)' }}>
           {Math.round(percent)}%
         </span>
-        {label && <span className="text-gray-400" style={{ fontSize: 9 }}>{label}</span>}
+        {label && <span style={{ fontSize: 8, color: 'var(--color-text-muted)' }}>{label}</span>}
       </div>
     </div>
   );

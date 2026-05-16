@@ -138,19 +138,18 @@ export default function SharedGoalPush() {
                     placeholder="Search employees..."
                     className="input-field mb-2"
                   />
-                  <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-50">
+                  <div className="max-h-48 overflow-y-auto rounded-lg" style={{ border: '1px solid var(--color-border)', background: 'var(--color-surface-2)' }}>
                     {filteredUsers.map((u) => (
                       <div
                         key={u._id}
                         onClick={() => toggleRecipient(u._id)}
-                        className="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-gray-50 transition-colors"
-                      >
+                        className="flex items-center justify-between px-3 py-2.5 cursor-pointer transition-colors" style={{ borderBottom: '1px solid var(--color-border)' }}>
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold">
                             {u.name?.[0]}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-800">{u.name}</p>
+                            <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{u.name}</p>
                             <p className="text-xs text-gray-400">{u.department}</p>
                           </div>
                         </div>

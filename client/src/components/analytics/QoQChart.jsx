@@ -1,33 +1,67 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-const COLORS = ['#4F46E5', '#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#8B5CF6'];
+const COLORS = ['#4A7BFF', '#A855F7', '#06B6D4', '#FF8A5B', '#4CD964', '#FF5E5E'];
+
+const CustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="card p-3 text-xs" style={{ minWidth: 120 }}>
+        <p className="font-bold mb-2" style={{ color: 'var(--color-text-primary)' }}>{label}</p>
+        {payload.map((p, i) => (
+          <div key={i} className="flex items-center justify-between gap-4">
+            <span style={{ color: p.color }}>{p.name}</span>
+            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{p.value}%</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
 
 export const QoQChart = ({ data = [] }) => {
-  // data: [{ name: 'Q1', Employee1: 80, Employee2: 65 }, ...]
-  if (!data.length) return <div className="text-center py-8 text-gray-400 text-sm">No chart data</div>;
+  if (!data.length) return (
+    <div className="flex items-center justify-center h-40 text-sm" style={{ color: 'var(--color-text-muted)' }}>
+      No chart data available
+    </div>
+  );
 
   const employees = Object.keys(data[0] || {}).filter((k) => k !== 'name');
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <LineChart data={data} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-        <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#6B7280' }} />
-        <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#6B7280' }} unit="%" />
-        <Tooltip
-          contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB', fontSize: 12 }}
-          formatter={(v) => [`${v}%`]}
+    <ResponsiveContainer width="100%" height={240}>
+      <LineChart data={data} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+        <CartesianGrid
+          strokeDasharray="3 3"
+          stroke="var(--color-border)"
+          vertical={false}
         />
-        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <XAxis
+          dataKey="name"
+          tick={{ fontSize: 11, fill: 'var(--color-text-muted)', fontWeight: 500 }}
+          axisLine={false}
+          tickLine={false}
+        />
+        <YAxis
+          domain={[0, 100]}
+          tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }}
+          tickFormatter={(v) => `${v}%`}
+          axisLine={false}
+          tickLine={false}
+        />
+        <Tooltip content={<CustomTooltip />} />
+        <Legend
+          wrapperStyle={{ fontSize: 11, color: 'var(--color-text-secondary)', paddingTop: 12 }}
+        />
         {employees.map((emp, i) => (
           <Line
             key={emp}
             type="monotone"
             dataKey={emp}
             stroke={COLORS[i % COLORS.length]}
-            strokeWidth={2}
-            dot={{ r: 4 }}
-            activeDot={{ r: 6 }}
+            strokeWidth={2.5}
+            dot={{ r: 4, fill: COLORS[i % COLORS.length], strokeWidth: 0 }}
+            activeDot={{ r: 6, strokeWidth: 0 }}
           />
         ))}
       </LineChart>

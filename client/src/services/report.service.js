@@ -4,15 +4,21 @@ export const reportService = {
   getAchievementReport: () => api.get('/reports/achievement'),
   getCompletionReport: () => api.get('/reports/completion'),
   getAuditLogs: (params) => api.get('/reports/audit', { params }),
-  exportReport: () =>
-    api.get('/reports/export', { responseType: 'blob' }).then((res) => {
-      const url = window.URL.createObjectURL(new Blob([res.data]));
+  exportReport: (format = 'xlsx') =>
+    api.get(`/reports/export?format=${format}`, { responseType: 'blob' }).then((res) => {
+      const type = format === 'csv' 
+        ? 'text/csv' 
+        : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      const url = window.URL.createObjectURL(new Blob([res.data], { type }));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'goalflow-report.xlsx');
+      link.setAttribute('download', `goalflow-report.${format}`);
       document.body.appendChild(link);
       link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      
+      setTimeout(() => {
+        link.remove();
+        window.URL.revokeObjectURL(url);
+      }, 1000);
     }),
 };

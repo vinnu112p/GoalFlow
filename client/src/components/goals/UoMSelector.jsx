@@ -12,17 +12,18 @@ export const UoMSelector = ({ value, onChange, error }) => (
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.99 }}
           onClick={() => onChange(opt.value)}
-          className={`text-left p-3 rounded-xl border-2 transition-all duration-150
-            ${value === opt.value
-              ? 'border-primary bg-primary-light'
-              : 'border-gray-200 bg-white hover:border-gray-300'
-            }`}
+          className="text-left p-3 rounded-xl border-2 transition-all duration-150"
+          style={{
+            background: value === opt.value ? 'var(--color-primary-light)' : 'var(--color-surface)',
+            borderColor: value === opt.value ? 'var(--color-primary)' : 'var(--color-border-strong)',
+          }}
         >
           <div className="flex items-center gap-2 mb-1">
             <span className="text-lg">{opt.icon}</span>
-            <span className={`text-sm font-semibold ${value === opt.value ? 'text-primary' : 'text-gray-800'}`}>
+            <span className="text-sm font-semibold" style={{ color: value === opt.value ? 'var(--color-primary)' : 'var(--color-text-primary)' }}>
               {opt.label}
             </span>
+
           </div>
           <p className="text-xs text-gray-500 leading-relaxed">{opt.description}</p>
           <p className="text-xs text-gray-400 mt-1 italic">e.g. {opt.example}</p>

@@ -1,6 +1,7 @@
-export const Card = ({ children, className = '', hover = false, ...props }) => (
+export const Card = ({ children, className = '', hover = false, onClick, ...props }) => (
   <div
-    className={`bg-white rounded-xl border border-gray-100 shadow-sm ${hover ? 'hover:shadow-md transition-shadow duration-200 cursor-pointer' : ''} ${className}`}
+    className={`card ${hover ? 'card-hover cursor-pointer' : ''} ${className}`}
+    onClick={onClick}
     {...props}
   >
     {children}
@@ -8,7 +9,12 @@ export const Card = ({ children, className = '', hover = false, ...props }) => (
 );
 
 export const CardHeader = ({ children, className = '' }) => (
-  <div className={`px-6 py-4 border-b border-gray-100 ${className}`}>{children}</div>
+  <div
+    className={`px-6 py-4 ${className}`}
+    style={{ borderBottom: '1px solid var(--color-border)' }}
+  >
+    {children}
+  </div>
 );
 
 export const CardBody = ({ children, className = '' }) => (

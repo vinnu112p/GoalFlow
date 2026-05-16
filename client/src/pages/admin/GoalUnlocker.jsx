@@ -77,7 +77,7 @@ export default function GoalUnlocker() {
 
           <div className="grid lg:grid-cols-3 gap-5">
             {/* Employee list */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="card overflow-hidden">
               <div className="p-4 border-b border-gray-100">
                 <div className="relative">
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -109,7 +109,7 @@ export default function GoalUnlocker() {
             </div>
 
             {/* Goals panel */}
-            <div className="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm">
+            <div className="lg:col-span-2 card">
               {!selectedUser ? (
                 <EmptyState icon="👈" title="Select an employee" description="Choose an employee from the list to view their locked goals." />
               ) : loadingGoals ? (
@@ -125,7 +125,7 @@ export default function GoalUnlocker() {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="flex items-center justify-between p-4 bg-gray-50 rounded-xl"
+                      className="flex items-center justify-between p-4 rounded-xl" style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}
                     >
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-800 truncate">{g.title}</p>

@@ -142,6 +142,17 @@ const addComment = async (req, res) => {
 
     if (!checkIn) return res.status(404).json({ success: false, message: 'Check-in not found' });
 
+    // Sync comment to Goal model so Employee can see it
+    const goal = await Goal.findById(req.params.goalId);
+    if (goal) {
+      const idx = goal.achievements.findIndex((a) => a.quarter === targetQuarter);
+      if (idx >= 0) {
+        goal.achievements[idx].managerComment = comment;
+        goal.markModified('achievements');
+        await goal.save();
+      }
+    }
+
     res.json({ success: true, data: checkIn, message: 'Comment added' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

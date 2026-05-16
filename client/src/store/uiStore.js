@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 
 const useUIStore = create(
   persist(
-    (set) => ({
+    (set, get) => ({
       sidebarOpen: true,
       darkMode: false,
       globalLoading: false,

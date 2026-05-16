@@ -3,7 +3,7 @@ const XLSX = require('xlsx');
 /**
  * Generate an Excel buffer from achievement report data.
  */
-const generateAchievementReport = (data) => {
+const generateAchievementReport = (data, format = 'xlsx') => {
   const rows = data.map((item) => ({
     Employee: item.employeeName,
     Department: item.department,
@@ -24,6 +24,11 @@ const generateAchievementReport = (data) => {
   }));
 
   const ws = XLSX.utils.json_to_sheet(rows);
+  
+  if (format === 'csv') {
+    return Buffer.from(XLSX.utils.sheet_to_csv(ws));
+  }
+  
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Achievement Report');
 
@@ -31,3 +36,4 @@ const generateAchievementReport = (data) => {
 };
 
 module.exports = { generateAchievementReport };
+

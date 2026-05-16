@@ -1,28 +1,33 @@
 import { motion } from 'framer-motion';
 
-export const ProgressBar = ({ value = 0, max = 100, color = 'primary', height = 'h-2', showLabel = false }) => {
-  const percent = Math.min((value / max) * 100, 100);
+const COLOR_MAP = {
+  primary: 'var(--color-primary)',
+  success: 'var(--color-success)',
+  warning: 'var(--color-warning)',
+  danger:  'var(--color-danger)',
+  info:    'var(--color-info)',
+};
 
-  const colors = {
-    primary: 'bg-primary',
-    success: 'bg-success',
-    warning: 'bg-warning',
-    danger: 'bg-danger',
-    info: 'bg-info',
-  };
+export const ProgressBar = ({ value = 0, max = 100, color = 'primary', height = 'h-1.5', showLabel = false }) => {
+  const percent = Math.min((value / max) * 100, 100);
+  const barColor = COLOR_MAP[color] || COLOR_MAP.primary;
 
   return (
     <div className="w-full">
-      <div className={`w-full bg-gray-100 rounded-full overflow-hidden ${height}`}>
+      <div className={`w-full rounded-full overflow-hidden ${height}`}
+        style={{ background: 'var(--color-border)' }}>
         <motion.div
-          className={`${height} rounded-full ${colors[color]}`}
+          className={`${height} rounded-full`}
+          style={{ background: barColor }}
           initial={{ width: 0 }}
           animate={{ width: `${percent}%` }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
         />
       </div>
       {showLabel && (
-        <span className="text-xs text-gray-500 mt-1">{Math.round(percent)}%</span>
+        <span className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
+          {Math.round(percent)}%
+        </span>
       )}
     </div>
   );

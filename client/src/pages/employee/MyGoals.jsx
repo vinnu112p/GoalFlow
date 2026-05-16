@@ -64,6 +64,10 @@ export default function MyGoals() {
   };
 
   const handleSubmit = async () => {
+    if (totalWeightage !== 100) {
+      toast.error('Total weightage must be exactly 100% before submitting');
+      return;
+    }
     setSubmitLoading(true);
     try {
       await submitSheet();
@@ -76,9 +80,11 @@ export default function MyGoals() {
     }
   };
 
-  const canSubmit = totalWeightage === 100 && goals.length > 0
+  const canEditGoals = goalSettingOpen || sheet?.sheetStatus === 'returned';
+  
+  const canSubmit = goals.length > 0
     && (sheet?.sheetStatus === 'draft' || sheet?.sheetStatus === 'returned')
-    && goalSettingOpen;
+    && canEditGoals;
   const isLocked = sheet?.sheetStatus === 'approved';
 
   if (loading) return (
@@ -107,7 +113,7 @@ export default function MyGoals() {
                   <Lock size={14} /> Goals Locked
                 </span>
               )}
-              {goalSettingOpen && !isLocked && goals.length < 8 && (
+              {canEditGoals && !isLocked && goals.length < 8 && (
                 <Button onClick={() => { setEditingGoal(null); setShowForm(true); }}>
                   <Plus size={16} /> Add Goal
                 </Button>
@@ -129,7 +135,7 @@ export default function MyGoals() {
               icon="🎯"
               title="No goals added yet"
               description="Add up to 8 goals. Total weightage must equal 100% before submitting."
-              action={goalSettingOpen && (
+              action={canEditGoals && (
                 <Button onClick={() => setShowForm(true)}><Plus size={16} /> Add First Goal</Button>
               )}
             />
@@ -140,8 +146,8 @@ export default function MyGoals() {
                   key={g._id}
                   goal={g}
                   index={i}
-                  onEdit={goalSettingOpen && !isLocked ? (g) => { setEditingGoal(g); setShowForm(true); } : null}
-                  onDelete={goalSettingOpen && !isLocked ? (id) => setShowDeleteConfirm(id) : null}
+                  onEdit={canEditGoals && !isLocked ? (g) => { setEditingGoal(g); setShowForm(true); } : null}
+                  onDelete={canEditGoals && !isLocked ? (id) => setShowDeleteConfirm(id) : null}
                 />
               ))}
             </motion.div>

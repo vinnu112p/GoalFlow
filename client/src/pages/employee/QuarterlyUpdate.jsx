@@ -114,8 +114,14 @@ export default function QuarterlyUpdate() {
                         )}
                       </div>
                       {isDone && (
-                        <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                          Actual: <strong>{achievement.actual ?? achievement.actualDate}</strong>
+                        <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500 flex flex-col gap-1.5">
+                          <div>Actual: <strong>{achievement.actual ?? achievement.actualDate}</strong></div>
+                          {achievement.managerComment && (
+                            <div className="p-2 bg-indigo-50 text-indigo-700 rounded-md border border-indigo-100">
+                              <span className="font-semibold block mb-0.5">Manager Note:</span>
+                              {achievement.managerComment}
+                            </div>
+                          )}
                         </div>
                       )}
                     </Card>

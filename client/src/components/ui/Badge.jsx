@@ -1,16 +1,25 @@
 export const Badge = ({ children, color = 'gray', className = '' }) => {
-  const colors = {
-    gray: 'bg-gray-100 text-gray-600',
-    blue: 'bg-blue-100 text-blue-700',
-    green: 'bg-green-100 text-green-700',
-    amber: 'bg-amber-100 text-amber-700',
-    red: 'bg-red-100 text-red-700',
-    indigo: 'bg-indigo-100 text-indigo-700',
-    purple: 'bg-purple-100 text-purple-700',
+  const styles = {
+    gray:   { bg: 'var(--color-surface-2)', color: 'var(--color-text-secondary)', border: 'var(--color-border-strong)' },
+    blue:   { bg: 'var(--color-info-light)', color: 'var(--color-info)', border: 'transparent' },
+    green:  { bg: 'var(--color-success-light)', color: 'var(--color-success)', border: 'transparent' },
+    amber:  { bg: 'var(--color-warning-light)', color: 'var(--color-warning)', border: 'transparent' },
+    red:    { bg: 'var(--color-danger-light)', color: 'var(--color-danger)', border: 'transparent' },
+    indigo: { bg: 'var(--color-primary-light)', color: 'var(--color-primary)', border: 'transparent' },
+    purple: { bg: 'rgba(168,85,247,0.1)', color: '#A855F7', border: 'transparent' },
   };
 
+  const s = styles[color] || styles.gray;
+
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colors[color]} ${className}`}>
+    <span
+      className={`badge ${className}`}
+      style={{
+        background: s.bg,
+        color: s.color,
+        border: `1px solid ${s.border}`,
+      }}
+    >
       {children}
     </span>
   );
@@ -22,6 +31,7 @@ export const StatusBadge = ({ status }) => {
     submitted: { label: 'Submitted', color: 'blue' },
     approved:  { label: 'Approved',  color: 'green' },
     returned:  { label: 'Returned',  color: 'amber' },
+    locked:    { label: 'Locked',    color: 'gray' },
   };
   const cfg = map[status] || { label: status, color: 'gray' };
   return <Badge color={cfg.color}>{cfg.label}</Badge>;

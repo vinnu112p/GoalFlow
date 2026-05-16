@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Download, BarChart3 } from 'lucide-react';
+import { Download, ChevronDown, FileText, FileSpreadsheet } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AppLayout } from '../../components/layout/AppLayout';
@@ -19,6 +19,7 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [activeTab, setActiveTab] = useState('achievement');
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   useEffect(() => {
     Promise.all([reportService.getAchievementReport(), reportService.getCompletionReport()])
@@ -27,11 +28,11 @@ export default function Reports() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleExport = async () => {
-    setExporting(true);
+  const handleExport = async (format) => {
+    setExporting(format);
     try {
-      await reportService.exportReport();
-      toast.success('Report downloaded');
+      await reportService.exportReport(format);
+      toast.success(`Report downloaded as ${format.toUpperCase()}`);
     } catch (_) {
       toast.error('Export failed');
     } finally {
@@ -71,9 +72,31 @@ export default function Reports() {
               <h1 className="page-title">Reports</h1>
               <p className="text-sm text-gray-500 mt-1">Achievement and completion analytics</p>
             </div>
-            <Button onClick={handleExport} loading={exporting} variant="secondary">
-              <Download size={16} /> Export Excel
-            </Button>
+            <div className="relative">
+              <Button onClick={() => setShowExportMenu(!showExportMenu)} loading={!!exporting} variant="secondary">
+                <Download size={16} /> {exporting ? `Exporting ${exporting.toUpperCase()}...` : 'Export'}
+                {!exporting && <ChevronDown size={14} className={`transition-transform ${showExportMenu ? 'rotate-180' : ''}`} />}
+              </Button>
+              
+              {showExportMenu && (
+                <div className="absolute right-0 mt-2 w-44 card py-1.5 z-20 shadow-xl overflow-hidden">
+                  <button
+                    onClick={() => { setShowExportMenu(false); handleExport('csv'); }}
+                    className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 transition-colors hover:opacity-70"
+                    style={{ color: 'var(--color-text-primary)' }}
+                  >
+                    <FileText size={15} style={{ color: 'var(--color-text-muted)' }} /> Download CSV
+                  </button>
+                  <button
+                    onClick={() => { setShowExportMenu(false); handleExport('xlsx'); }}
+                    className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 transition-colors hover:opacity-70"
+                    style={{ color: 'var(--color-text-primary)' }}
+                  >
+                    <FileSpreadsheet size={15} style={{ color: 'var(--color-text-muted)' }} /> Download Excel
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Tabs */}

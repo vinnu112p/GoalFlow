@@ -87,6 +87,7 @@ const getCompletionReport = async (req, res) => {
 // ─── GET /api/reports/export ──────────────────────────────────────────────────
 const exportReport = async (req, res) => {
   try {
+    const format = req.query.format === 'csv' ? 'csv' : 'xlsx';
     const cycle = await Cycle.findOne({ isActive: true });
     if (!cycle) return res.status(400).json({ success: false, message: 'No active cycle' });
 
@@ -114,9 +115,16 @@ const exportReport = async (req, res) => {
       };
     });
 
-    const buffer = generateAchievementReport(data);
-    res.setHeader('Content-Disposition', 'attachment; filename="goalflow-report.xlsx"');
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    const buffer = generateAchievementReport(data, format);
+    
+    if (format === 'csv') {
+      res.setHeader('Content-Disposition', 'attachment; filename="goalflow-report.csv"');
+      res.setHeader('Content-Type', 'text/csv');
+    } else {
+      res.setHeader('Content-Disposition', 'attachment; filename="goalflow-report.xlsx"');
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+    
     res.send(buffer);
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
