@@ -5,6 +5,7 @@ dist/
 *.log
 coverage/
 .vite/
+docs/
 IMPLEMENTATION_GUIDE.md
 MANUAL_SETUP.md
 PLATFORM_TEST_GUIDE.md

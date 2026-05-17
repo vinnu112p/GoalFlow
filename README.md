@@ -1,6 +1,6 @@
 # GoalFlow
 
-Live app: https://goalflow.vercel.app
+Live app: https://goal-flows.vercel.app
 
 GoalFlow is a role-based goal management and performance tracking platform. It helps organizations replace spreadsheets, scattered email threads, and manual review loops with one system for goal planning, approvals, quarterly check-ins, analytics, and reporting.
 
@@ -67,7 +67,7 @@ Goal setting often breaks down when ownership, approvals, reminders, and review 
 
 | Environment | URL |
 |-------------|-----|
-| Production | https://goalflow.vercel.app |
+| Production | https://goal-flows.vercel.app |
 
 ## Demo Details
 
