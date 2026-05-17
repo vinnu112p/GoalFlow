@@ -4,6 +4,7 @@ const SharedGoal = require('../models/SharedGoal.model');
 const Cycle = require('../models/Cycle.model');
 const User = require('../models/User.model');
 const { computeProgressScore, getProgressStatus } = require('../services/goal.service');
+const notificationService = require('../services/notification.service');
 
 // ─── Helper: get active quarter ───────────────────────────────────────────────
 const getActiveQuarter = (cycle) => {
@@ -30,7 +31,7 @@ const logAchievement = async (req, res) => {
     if (!goal) return res.status(404).json({ success: false, message: 'Goal not found' });
     if (!goal.isLocked) return res.status(400).json({ success: false, message: 'Goal must be approved before logging achievements' });
 
-    const { actual, actualDate } = req.body;
+    const { actual, actualDate, isBlocked, blockerReason } = req.body;
 
     const progressScore = computeProgressScore({
       uom: goal.uom,
@@ -58,7 +59,17 @@ const logAchievement = async (req, res) => {
 
     // Update achievement in goal document
     const existingIdx = goal.achievements.findIndex((a) => a.quarter === activeQuarter);
-    const achievementData = { quarter: activeQuarter, actual, actualDate: actualDate ?? null, progressScore, progressStatus, loggedAt: new Date() };
+    const achievementData = {
+      quarter: activeQuarter,
+      actual,
+      actualDate: actualDate ?? null,
+      progressScore,
+      progressStatus,
+      loggedAt: new Date(),
+      isBlocked: !!isBlocked,
+      blockerReason: blockerReason || '',
+      blockerFlaggedAt: isBlocked ? new Date() : null,
+    };
 
     if (existingIdx >= 0) {
       goal.achievements[existingIdx] = achievementData;
@@ -84,6 +95,15 @@ const logAchievement = async (req, res) => {
           if (rIdx >= 0) rg.achievements[rIdx] = achievementData;
           else rg.achievements.push(achievementData);
           await rg.save();
+        }
+      }
+
+      // If blocker flagged, notify manager by email (if configured)
+      if (achievementData.isBlocked) {
+        try {
+          await notificationService.sendBlockerFlaggedEmail(req.user._id, goal.title, achievementData.blockerReason);
+        } catch (err) {
+          console.error('Failed to send blocker notification:', err.message);
         }
       }
     }

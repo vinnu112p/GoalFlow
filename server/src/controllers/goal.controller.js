@@ -1,4 +1,6 @@
 const Goal = require('../models/Goal.model');
+const GoalSnapshot = require('../models/GoalSnapshot.model');
+const GoalComment = require('../models/GoalComment.model');
 const GoalSheet = require('../models/GoalSheet.model');
 const Cycle = require('../models/Cycle.model');
 const User = require('../models/User.model');
@@ -26,6 +28,85 @@ const getMyGoals = async (req, res) => {
     const sheet = await GoalSheet.findOne({ employeeId: req.user._id, cycleId: cycle._id });
 
     res.json({ success: true, data: { goals, sheet, cycle }, message: 'Goals fetched' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── GET /api/goals/:id/history ─────────────────────────────────────────────
+const getGoalHistory = async (req, res) => {
+  try {
+    const snapshots = await GoalSnapshot.find({ goalId: req.params.id }).sort({ version: 1 });
+
+    // Authorization: employees can only view their own goal history
+    const goal = await Goal.findById(req.params.id).select('employeeId');
+    if (!goal) return res.status(404).json({ success: false, message: 'Goal not found' });
+    if (req.user.role === 'employee' && goal.employeeId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+
+    res.json({ success: true, data: snapshots, message: 'Goal snapshots fetched' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const canAccessGoalComments = async (goal, user) => {
+  if (!goal || !user) return false;
+
+  if (user.role === 'admin') return true;
+  if (goal.employeeId.toString() === user._id.toString()) return true;
+
+  if (user.role === 'manager') {
+    const employee = await User.findById(goal.employeeId).select('managerId');
+    return !!employee && employee.managerId && employee.managerId.toString() === user._id.toString();
+  }
+
+  return false;
+};
+
+// ─── GET /api/goals/:id/comments ─────────────────────────────────────────────
+const getGoalComments = async (req, res) => {
+  try {
+    const goal = await Goal.findById(req.params.id).select('employeeId');
+    if (!goal) return res.status(404).json({ success: false, message: 'Goal not found' });
+
+    const allowed = await canAccessGoalComments(goal, req.user);
+    if (!allowed) return res.status(403).json({ success: false, message: 'Forbidden' });
+
+    const comments = await GoalComment.find({ goalId: goal._id }).sort({ createdAt: 1 });
+    res.json({ success: true, data: comments, message: 'Comments fetched' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── POST /api/goals/:id/comments ────────────────────────────────────────────
+const addGoalComment = async (req, res) => {
+  try {
+    const message = (req.body.message || '').trim();
+    if (!message) {
+      return res.status(400).json({ success: false, message: 'Comment required' });
+    }
+
+    const goal = await Goal.findById(req.params.id).select('employeeId');
+    if (!goal) return res.status(404).json({ success: false, message: 'Goal not found' });
+
+    const allowed = await canAccessGoalComments(goal, req.user);
+    if (!allowed) return res.status(403).json({ success: false, message: 'Forbidden' });
+
+    const author = await User.findById(req.user._id).select('name role');
+    if (!author) return res.status(401).json({ success: false, message: 'User not found' });
+
+    const comment = await GoalComment.create({
+      goalId: goal._id,
+      authorId: req.user._id,
+      authorName: author.name,
+      authorRole: author.role,
+      message,
+    });
+
+    res.status(201).json({ success: true, data: comment, message: 'Comment added' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -75,7 +156,7 @@ const updateGoal = async (req, res) => {
     if (goal.isLocked) {
       return res.status(403).json({ success: false, message: 'Goal is locked and cannot be edited' });
     }
-    if (goal.status === 'submitted' || goal.status === 'approved') {
+    if ((goal.status === 'submitted' || goal.status === 'approved') && goal.isLocked) {
       return res.status(403).json({ success: false, message: 'Cannot edit a submitted or approved goal' });
     }
     if (goal.isShared) {
@@ -119,15 +200,36 @@ const submitSheet = async (req, res) => {
     const cycle = await Cycle.findOne({ isActive: true });
     if (!cycle) return res.status(400).json({ success: false, message: 'No active cycle' });
 
-    // Get ALL goals for this employee in this cycle (draft or returned)
-    const goals = await Goal.find({
+    // Get every goal on the sheet so shared/submitted goals still count toward the total
+    const allGoals = await Goal.find({
       employeeId: req.user._id,
       cycleId: cycle._id,
-      status: { $in: ['draft', 'returned'] },
     });
 
+    // Only editable goals should be snapshotted and moved to submitted
+    const editableGoals = allGoals.filter((goal) => ['draft', 'returned'].includes(goal.status));
+
+    // Take snapshots for each goal before submission
+    for (const goal of editableGoals) {
+      const existingCount = await GoalSnapshot.countDocuments({ goalId: goal._id });
+      await GoalSnapshot.create({
+        goalId: goal._id,
+        version: existingCount + 1,
+        triggeredBy: existingCount === 0 ? 'initial_submit' : 'resubmit_after_return',
+        data: {
+          thrustArea: goal.thrustArea,
+          title: goal.title,
+          description: goal.description,
+          uom: goal.uom,
+          target: goal.target,
+          targetDate: goal.targetDate,
+          weightage: goal.weightage,
+        },
+      });
+    }
+
     // Validate
-    validateSheetForSubmit(goals);
+    validateSheetForSubmit(allGoals);
 
     // Update all goals to submitted (draft + returned)
     await Goal.updateMany(
@@ -135,7 +237,7 @@ const submitSheet = async (req, res) => {
       { status: 'submitted' }
     );
 
-    const totalWeightage = goals.reduce((sum, g) => sum + g.weightage, 0);
+    const totalWeightage = allGoals.reduce((sum, g) => sum + g.weightage, 0);
 
     // Update sheet
     const sheet = await GoalSheet.findOneAndUpdate(
@@ -145,15 +247,10 @@ const submitSheet = async (req, res) => {
     );
 
     // Notify manager
-    if (req.user.managerId) {
-      const manager = await User.findById(req.user.managerId);
-      if (manager) {
-        await notificationService.send({
-          to: manager.email,
-          template: 'goal_submitted',
-          data: { employeeName: req.user.name, goalCount: goals.length },
-        });
-      }
+    try {
+      await notificationService.sendGoalSubmittedEmail(req.user._id, cycle._id);
+    } catch (err) {
+      console.error('notify manager failed:', err.message);
     }
 
     res.json({ success: true, data: sheet, message: 'Goal sheet submitted for approval' });
@@ -209,7 +306,7 @@ const approveSheet = async (req, res) => {
     // Lock all goals
     await Goal.updateMany(
       { employeeId: req.params.id, cycleId: cycle._id },
-      { status: 'approved', isLocked: true }
+      { status: 'approved', isLocked: true, reapprovalRequired: false }
     );
 
     sheet.sheetStatus = 'approved';
@@ -217,11 +314,11 @@ const approveSheet = async (req, res) => {
     await sheet.save();
 
     // Notify employee
-    await notificationService.send({
-      to: sheet.employeeId.email,
-      template: 'goal_approved',
-      data: {},
-    });
+    try {
+      await notificationService.sendGoalApprovedEmail(sheet.employeeId._id);
+    } catch (err) {
+      console.error('notify employee failed:', err.message);
+    }
 
     res.json({ success: true, data: sheet, message: 'Goal sheet approved and goals locked' });
   } catch (err) {
@@ -249,11 +346,11 @@ const returnSheet = async (req, res) => {
     sheet.sheetStatus = 'returned';
     await sheet.save();
 
-    await notificationService.send({
-      to: sheet.employeeId.email,
-      template: 'goal_returned',
-      data: { comment },
-    });
+    try {
+      await notificationService.sendGoalReturnedEmail(sheet.employeeId._id, comment);
+    } catch (err) {
+      console.error('notify returned failed:', err.message);
+    }
 
     res.json({ success: true, data: sheet, message: 'Sheet returned for revision' });
   } catch (err) {
@@ -285,6 +382,8 @@ const unlockGoal = async (req, res) => {
     const goal = await Goal.findById(req.params.id);
     if (!goal) return res.status(404).json({ success: false, message: 'Goal not found' });
 
+    const sheet = await GoalSheet.findOne({ employeeId: goal.employeeId, cycleId: goal.cycleId });
+
     await createAuditEntry({
       goalId: goal._id,
       actorId: req.user._id,
@@ -298,7 +397,14 @@ const unlockGoal = async (req, res) => {
 
     goal.isLocked = false;
     goal.status = 'returned';
+    goal.reapprovalRequired = true;
+    goal.managerComment = reason || goal.managerComment;
     await goal.save();
+
+    if (sheet) {
+      sheet.sheetStatus = 'returned';
+      await sheet.save();
+    }
 
     res.json({ success: true, data: goal, message: 'Goal unlocked' });
   } catch (err) {
@@ -317,16 +423,98 @@ const suggestGoalTitles = async (req, res) => {
   }
 };
 
+// ─── POST /api/goals/clone-from-last-cycle ──────────────────────────────────
+const cloneFromLastCycle = async (req, res) => {
+  try {
+    const employeeId = req.user._id;
+
+    const currentCycle = await Cycle.findOne({ isActive: true });
+    if (!currentCycle) {
+      return res.status(400).json({ success: false, message: 'No active cycle' });
+    }
+
+    const previousCycle = await Cycle.findOne({
+      isActive: false,
+      year: { $lt: currentCycle.year },
+    }).sort({ year: -1 });
+
+    if (!previousCycle) {
+      return res.status(404).json({ success: false, message: 'No previous cycle found' });
+    }
+
+    const existingGoals = await Goal.countDocuments({ employeeId, cycleId: currentCycle._id });
+    if (existingGoals > 0) {
+      return res.status(400).json({ success: false, message: 'Goals already exist for current cycle' });
+    }
+
+    const prevGoals = await Goal.find({
+      employeeId,
+      cycleId: previousCycle._id,
+      status: 'approved',
+    });
+
+    if (!prevGoals.length) {
+      return res.status(404).json({ success: false, message: 'No approved goals found in last cycle' });
+    }
+
+    const clonedGoals = await Goal.insertMany(
+      prevGoals.map((goal) => ({
+        employeeId,
+        cycleId: currentCycle._id,
+        thrustArea: goal.thrustArea,
+        title: goal.title,
+        description: goal.description,
+        uom: goal.uom,
+        target: null,
+        targetDate: null,
+        weightage: goal.weightage,
+        status: 'draft',
+        isLocked: false,
+        isShared: false,
+        sharedFrom: null,
+        achievements: [],
+        managerComment: null,
+        reapprovalRequired: false,
+      }))
+    );
+
+    await GoalSheet.findOneAndUpdate(
+      { employeeId, cycleId: currentCycle._id },
+      {
+        $setOnInsert: {
+          employeeId,
+          cycleId: currentCycle._id,
+          managerId: req.user.managerId,
+          sheetStatus: 'draft',
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    res.json({
+      success: true,
+      data: clonedGoals,
+      message: `${clonedGoals.length} goals cloned from last cycle. Update targets before submitting.`,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 module.exports = {
   getMyGoals,
   createGoal,
   updateGoal,
   deleteGoal,
   submitSheet,
+  getGoalHistory,
+  getGoalComments,
+  addGoalComment,
   getTeamGoals,
   approveSheet,
   returnSheet,
   inlineEditGoal,
   unlockGoal,
   suggestGoalTitles,
+  cloneFromLastCycle,
 };

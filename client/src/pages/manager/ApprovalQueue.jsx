@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Check, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronUp, Check, RotateCcw, Focus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import ReactConfetti from 'react-confetti';
 import { PageWrapper } from '../../components/layout/PageWrapper';
@@ -15,6 +16,7 @@ import { UOM_OPTIONS } from '../../utils/constants';
 import { format } from 'date-fns';
 
 export default function ApprovalQueue() {
+  const navigate = useNavigate();
   const [teamData, setTeamData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
@@ -23,6 +25,7 @@ export default function ApprovalQueue() {
   const [returnComment, setReturnComment] = useState('');
   const [showConfetti, setShowConfetti] = useState(false);
   const [inlineEdits, setInlineEdits] = useState({});
+  const [focusOnlyChanged, setFocusOnlyChanged] = useState(true);
 
   const load = async () => {
     try {
@@ -88,9 +91,16 @@ export default function ApprovalQueue() {
       {showConfetti && <ReactConfetti recycle={false} numberOfPieces={250} />}
       <PageWrapper>
         <div className="p-6 space-y-5">
-          <div>
-            <h1 className="page-title">Approval Queue</h1>
-            <p className="text-sm text-gray-500 mt-1">{teamData.length} sheet{teamData.length !== 1 ? 's' : ''} awaiting review</p>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="page-title">Approval Queue</h1>
+              <p className="text-sm text-gray-500 mt-1">{teamData.length} sheet{teamData.length !== 1 ? 's' : ''} awaiting review</p>
+            </div>
+            {teamData.length > 0 && (
+              <Button size="sm" onClick={() => navigate('/manager/triage')}>
+                ⚡ Quick Triage Mode
+              </Button>
+            )}
           </div>
 
           {teamData.length === 0 ? (
@@ -99,6 +109,12 @@ export default function ApprovalQueue() {
             <div className="space-y-4">
               {teamData.map(({ employee, goals, sheet }) => (
                 <div key={employee._id} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                  {(() => {
+                    const changedGoals = goals.filter((g) => g.reapprovalRequired);
+                    const visibleGoals = focusOnlyChanged && changedGoals.length > 0 ? changedGoals : goals;
+
+                    return (
+                      <>
                   {/* Row header */}
                   <div
                     className="flex items-center justify-between p-5 cursor-pointer hover:bg-gray-50 transition-colors"
@@ -114,6 +130,11 @@ export default function ApprovalQueue() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
+                      {changedGoals.length > 0 && (
+                        <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700 border border-amber-200">
+                          {changedGoals.length} reapproval item{changedGoals.length > 1 ? 's' : ''}
+                        </span>
+                      )}
                       <StatusBadge status={sheet?.sheetStatus} />
                       {expanded === employee._id ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
                     </div>
@@ -130,6 +151,24 @@ export default function ApprovalQueue() {
                         className="overflow-hidden"
                       >
                         <div className="border-t border-gray-100">
+                          {changedGoals.length > 0 && (
+                            <div className="px-5 py-3 bg-amber-50 border-b border-amber-100 flex items-center justify-between gap-3">
+                              <p className="text-xs text-amber-700 font-medium">
+                                Admin unlocked specific goals. Review highlighted rows first.
+                              </p>
+                              <button
+                                type="button"
+                                className="text-xs px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-amber-700 font-medium hover:bg-amber-100 transition-colors inline-flex items-center gap-1"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setFocusOnlyChanged((prev) => !prev);
+                                }}
+                              >
+                                <Focus size={12} />
+                                {focusOnlyChanged ? 'Show all goals' : 'Show changed only'}
+                              </button>
+                            </div>
+                          )}
                           <table className="w-full text-sm">
                             <thead className="bg-gray-50">
                               <tr>
@@ -140,13 +179,21 @@ export default function ApprovalQueue() {
                               </tr>
                             </thead>
                             <tbody>
-                              {goals.map((g) => {
+                              {visibleGoals.map((g) => {
                                 const uomOpt = UOM_OPTIONS.find((u) => u.value === g.uom);
                                 const edits = inlineEdits[employee._id]?.[g._id] || {};
+                                const isChanged = !!g.reapprovalRequired;
                                 return (
-                                  <tr key={g._id} className="border-t border-gray-50 hover:bg-gray-50/50">
+                                  <tr key={g._id} className={`border-t hover:bg-gray-50/50 ${isChanged ? 'bg-amber-50/50 border-amber-100' : 'border-gray-50'}`}>
                                     <td className="py-3 px-5">
-                                      <p className="font-medium text-gray-800">{g.title}</p>
+                                      <p className="font-medium text-gray-800 flex items-center gap-2">
+                                        {g.title}
+                                        {isChanged && (
+                                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200">
+                                            Changed
+                                          </span>
+                                        )}
+                                      </p>
                                       <p className="text-xs text-gray-400">{g.thrustArea}</p>
                                     </td>
                                     <td className="py-3 px-3 text-gray-500 text-xs">{uomOpt?.icon} {uomOpt?.label}</td>
@@ -201,6 +248,9 @@ export default function ApprovalQueue() {
                       </motion.div>
                     )}
                   </AnimatePresence>
+                      </>
+                    );
+                  })()}
                 </div>
               ))}
             </div>

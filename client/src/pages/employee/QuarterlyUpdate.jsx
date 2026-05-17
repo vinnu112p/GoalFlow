@@ -28,11 +28,20 @@ export default function QuarterlyUpdate() {
   const getQuarterAchievement = (goal) =>
     goal.achievements?.find((a) => a.quarter === activeWindow);
 
+  const getLatestScore = (goal) => {
+    if (!goal.achievements?.length) return null;
+    return [...goal.achievements]
+      .sort((a, b) => {
+        const order = { Q4: 4, Q3: 3, Q2: 2, Q1: 1 };
+        return (order[b.quarter] || 0) - (order[a.quarter] || 0);
+      })[0]?.progressScore ?? null;
+  };
+
   const handleLogAchievement = async (data) => {
     setSubmitLoading(true);
     try {
       await checkinService.logAchievement(selectedGoal._id, data);
-      toast.success(`${activeWindow} achievement logged!`);
+      toast.success(activeWindow + ' achievement logged!');
       setSelectedGoal(null);
       await fetchMyGoals();
     } catch (err) {
@@ -55,75 +64,74 @@ export default function QuarterlyUpdate() {
           <div>
             <h1 className="page-title">Quarterly Update</h1>
             <p className="text-sm text-gray-500 mt-1">
-              {checkInOpen ? `${windowLabel} — log your achievements` : 'No check-in window is currently open'}
+              {checkInOpen ? `${windowLabel} is open. Select a goal card to log an achievement.` : 'No active check-in window right now.'}
             </p>
           </div>
 
-          {!checkInOpen && (
+          {approvedGoals.length === 0 ? (
             <EmptyState
-              icon="📅"
-              title="Check-in window is closed"
-              description="Check-in windows open quarterly. Come back when the next window opens."
+              icon="📝"
+              title="No locked goals yet"
+              description="Once your goals are approved and locked, they will appear here for quarterly updates."
             />
-          )}
-
-          {checkInOpen && approvedGoals.length === 0 && (
-            <EmptyState
-              icon="🔒"
-              title="No approved goals"
-              description="Your goals need to be approved by your manager before you can log achievements."
-            />
-          )}
-
-          {checkInOpen && approvedGoals.length > 0 && (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {approvedGoals.map((goal, i) => {
-                const achievement = getQuarterAchievement(goal);
-                const uomOpt = UOM_OPTIONS.find((u) => u.value === goal.uom);
-                const isDone = !!achievement;
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {approvedGoals.map((goal, index) => {
+                const currentAchievement = getQuarterAchievement(goal);
+                const latestScore = getLatestScore(goal);
 
                 return (
                   <motion.div
                     key={goal._id}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.07 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
                   >
-                    <Card
-                      hover
-                      onClick={() => !isDone && setSelectedGoal(goal)}
-                      className={`p-5 cursor-pointer transition-all ${isDone ? 'opacity-80' : 'hover:border-primary'}`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <span className="text-xs text-indigo-600 font-medium">{goal.thrustArea}</span>
-                          <p className="text-sm font-semibold text-gray-900 mt-0.5 leading-snug">{goal.title}</p>
-                          <p className="text-xs text-gray-400 mt-1">{uomOpt?.icon} {uomOpt?.label}</p>
+                    <Card className={`h-full ${checkInOpen ? 'cursor-pointer hover:shadow-lg transition-shadow' : 'opacity-90'}`}>
+                      <CardBody className="p-4 space-y-4" onClick={checkInOpen ? () => setSelectedGoal(goal) : undefined}>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-primary">{goal.thrustArea}</p>
+                            <h3 className="mt-1 text-sm font-semibold text-gray-900 line-clamp-2">{goal.title}</h3>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {goal.weightage}% weightage
+                              {goal.target != null && <span className="ml-2">Target: {goal.target}</span>}
+                            </p>
+                          </div>
+                          <div className="shrink-0">
+                            {latestScore !== null ? (
+                              <ProgressRing percent={latestScore} size={42} color="auto" />
+                            ) : (
+                              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-xs text-gray-400">—</span>
+                            )}
+                          </div>
                         </div>
-                        {isDone ? (
-                          <div className="flex flex-col items-center gap-1">
-                            <ProgressRing percent={achievement.progressScore} size={52} color="auto" />
-                            <span className="text-xs text-success font-medium flex items-center gap-1">
-                              <CheckCircle size={10} /> Done
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="w-12 h-12 rounded-full border-2 border-dashed border-gray-200 flex items-center justify-center">
-                            <span className="text-xs text-gray-400">Log</span>
-                          </div>
-                        )}
-                      </div>
-                      {isDone && (
-                        <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500 flex flex-col gap-1.5">
-                          <div>Actual: <strong>{achievement.actual ?? achievement.actualDate}</strong></div>
-                          {achievement.managerComment && (
-                            <div className="p-2 bg-indigo-50 text-indigo-700 rounded-md border border-indigo-100">
-                              <span className="font-semibold block mb-0.5">Manager Note:</span>
-                              {achievement.managerComment}
+
+                        <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs text-gray-600">
+                          {currentAchievement ? (
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="inline-flex items-center gap-1.5 font-medium text-gray-700">
+                                <CheckCircle size={12} className="text-success" />
+                                {activeWindow} achievement logged
+                              </span>
+                              <span className="font-semibold text-gray-900">{currentAchievement.progressScore}%</span>
                             </div>
+                          ) : (
+                            <p>No {activeWindow || 'current'} achievement logged yet.</p>
                           )}
                         </div>
-                      )}
+
+                        <div className="flex items-center justify-end">
+                          <button
+                            type="button"
+                            disabled={!checkInOpen}
+                            onClick={() => setSelectedGoal(goal)}
+                            className={`text-xs font-medium px-3 py-2 rounded-lg transition-colors ${checkInOpen ? 'bg-primary text-white hover:opacity-90' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
+                          >
+                            {checkInOpen ? 'Log Achievement' : 'Window Closed'}
+                          </button>
+                        </div>
+                      </CardBody>
                     </Card>
                   </motion.div>
                 );
@@ -136,7 +144,7 @@ export default function QuarterlyUpdate() {
       <Modal
         isOpen={!!selectedGoal}
         onClose={() => setSelectedGoal(null)}
-        title={`Log ${activeWindow} Achievement`}
+        title={"Log " + activeWindow + " Achievement"}
         size="md"
       >
         {selectedGoal && (

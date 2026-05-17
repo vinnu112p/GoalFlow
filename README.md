@@ -1,204 +1,194 @@
-# 🎯 GoalFlow
+# GoalFlow
 
-> **Goal Setting & Tracking Portal** — AtomQuest Hackathon 1.0
+Live app: https://goalflow.vercel.app
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://react.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=node.js)](https://nodejs.org)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb)](https://mongodb.com/atlas)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss)](https://tailwindcss.com)
+GoalFlow is a role-based goal management and performance tracking platform. It helps organizations replace spreadsheets, scattered email threads, and manual review loops with one system for goal planning, approvals, quarterly check-ins, analytics, and reporting.
 
-GoalFlow replaces spreadsheets, emails, and offline review cycles with a clean, animated, role-aware web application for the full goal lifecycle: **creation → approval → quarterly check-ins → reporting**.
+## What Problem It Solves
 
----
+Goal setting often breaks down when ownership, approvals, reminders, and review history are spread across multiple tools. GoalFlow centralizes that process so teams can:
 
-## ✨ Features
+- define measurable goals for each cycle,
+- review and approve goals with managers,
+- record quarterly progress,
+- track blockers and comments,
+- analyze performance across employees and cycles,
+- generate reports and certificates from the same source of truth.
 
-| Feature | Description |
-|---------|-------------|
-| 🔐 Role-based access | Employee, Manager, Admin/HR — each with a tailored flow |
-| 🎯 Goal management | Create up to 8 goals per cycle, 4 UoM types, live weightage validation |
-| ✅ Approval workflow | Manager inline-edits, approves or returns with comment |
-| 🔒 Goal locking | Goals auto-lock on approval; Admin can unlock with audit trail |
-| 📊 Quarterly check-ins | Window-enforced achievement logging with auto progress score |
-| 🤖 AI suggestions | Groq LLM suggests goal titles based on department + thrust area |
-| 📈 Analytics | QoQ charts, thrust area distribution, completion heatmap |
-| 📤 Export | One-click Excel/CSV report download |
-| 🔔 Email notifications | Goal submitted, approved, returned, check-in reminders |
-| ⏰ Escalation cron | Daily job flags unsubmitted/unapproved goals |
-| 🎉 Animations | Framer Motion page transitions, GSAP counters & progress rings |
+## Core Features
 
----
+| Area | What it does |
+|------|--------------|
+| Authentication | Secure sign-in with employee, manager, and admin roles |
+| Goal creation | Add up to 8 goals per cycle with weightage validation and UoM support |
+| Approval flow | Managers can approve, return, unlock, or triage goals quickly |
+| Quarterly check-ins | Employees log achievements during time-based check-in windows |
+| Prediction | Goal cards show projected progress from logged achievements |
+| Version history | Goal changes are stored as snapshots for review and comparison |
+| Comments | Threaded discussion keeps feedback attached to each goal |
+| Blockers | Employees can flag blocked progress during check-ins |
+| Clone last cycle | Employees can reuse approved goals from the previous cycle |
+| Analytics | Dashboard charts and reports show team and cycle performance |
+| Certificates | Eligible employees can download a completion certificate |
+| Exports | Reports can be downloaded as CSV or Excel |
 
-## 🛠 Tech Stack
+## Tech Stack
 
 ### Frontend
-| Tool | Version | Purpose |
-|------|---------|---------|
-| React | 18.x | UI Framework |
-| Vite | 5.x | Build tool |
-| Tailwind CSS | 3.x | Styling |
-| Framer Motion | 11.x | Animations |
-| GSAP | 3.x | Counter & ring animations |
-| Zustand | 4.x | State management |
-| React Hook Form + Zod | 7.x / 3.x | Forms & validation |
-| Recharts | 2.x | Charts |
-| React Router DOM | 6.x | Routing |
+
+| Technology | Purpose |
+|------------|---------|
+| React 18 | UI framework |
+| Vite | Build tooling and dev server |
+| Tailwind CSS | Styling |
+| Framer Motion | UI animations |
+| Zustand | State management |
+| React Hook Form | Form handling |
+| Zod | Validation |
+| Recharts | Analytics charts |
+| React Router | Routing |
 
 ### Backend
-| Tool | Version | Purpose |
-|------|---------|---------|
-| Node.js | 20.x | Runtime |
-| Express.js | 4.x | REST API |
-| MongoDB Atlas | — | Database |
-| Mongoose | 8.x | ODM |
-| JWT + bcryptjs | — | Auth |
-| node-cron | 3.x | Scheduled jobs |
-| nodemailer | 6.x | Email |
-| xlsx | 0.18.x | Excel export |
 
----
+| Technology | Purpose |
+|------------|---------|
+| Node.js | Server runtime |
+| Express.js | REST API |
+| MongoDB Atlas | Database |
+| Mongoose | Data modeling |
+| JWT | Authentication |
+| bcryptjs | Password hashing |
+| node-cron | Scheduled jobs |
+| nodemailer | Email notifications |
+| xlsx | Spreadsheet export |
+| Groq API | AI goal suggestions |
 
-## 🚀 Local Setup
+## Live Link
+
+| Environment | URL |
+|-------------|-----|
+| Production | https://goalflow.vercel.app |
+
+## Demo Details
+
+The seeded database includes multiple accounts so you can test the full application flow without manual setup.
+
+| Role | Email | Password | Use Case |
+|------|-------|----------|----------|
+| Admin | admin@goalflow.com | Admin@123 | Full access to admin screens, users, cycles, and reports |
+| Manager | manager@goalflow.com | Manager@123 | Approval queue, team review, quick triage |
+| Employee 1 | employee@goalflow.com | Employee@123 | Goal setting, editing, comments, returned goal revision |
+| Employee 2 | employee2@goalflow.com | Employee@123 | Locked goals, quarterly progress, certificate, streak badge |
+| Employee 3 | employee3@goalflow.com | Employee@123 | Clone goals from the previous cycle |
+| Employee 4 | employee4@goalflow.com | Employee@123 | Submitted goals for triage and approval testing |
+
+## Folder Structure
+
+```text
+goalflow/
+├── client/
+│   └── src/
+│       ├── components/     # UI components, dashboard cards, goal widgets, analytics
+│       ├── hooks/          # Data and window state hooks
+│       ├── pages/          # Employee, manager, admin, auth pages
+│       ├── router/         # Route definitions and guards
+│       ├── services/       # API clients and request wrappers
+│       ├── store/          # Zustand stores
+│       ├── styles/         # Global styles and component styles
+│       └── utils/          # Scoring, constants, parsing helpers
+├── server/
+│   └── src/
+│       ├── config/         # Database and app constants
+│       ├── controllers/    # Request handlers
+│       ├── jobs/           # Scheduled background jobs
+│       ├── middleware/     # Auth, role, audit, rate limiting
+│       ├── models/         # Mongoose schemas
+│       ├── routes/         # Express routes
+│       └── services/       # Notifications, exports, AI, goal logic
+├── docs/                   # API docs, demo credentials, test guide
+└── README.md
+```
+
+## How It Works
+
+1. An employee creates goals for the active cycle.
+2. The manager reviews the goals and can approve, return, or unlock them.
+3. Once goals are approved, employees log quarterly achievements.
+4. The system calculates progress and stores the check-in history.
+5. Managers and admins review performance in dashboards and reports.
+6. Eligible employees can download a completion certificate.
+
+## Local Setup
 
 ### Prerequisites
-- Node.js 20+
-- npm 10+
-- MongoDB Atlas account (free M0 tier)
 
-### 1. Clone & install
+- Node.js 20 or newer
+- npm 10 or newer
+- MongoDB Atlas connection string
+
+### Install Dependencies
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/goalflow.git
 cd goalflow
-
-# Install backend deps
 cd server && npm install
-
-# Install frontend deps
 cd ../client && npm install
 ```
 
-### 2. Configure environment variables
+### Environment Variables
+
+Create `server/.env`:
 
 ```bash
-# server/.env  (copy from .env.example)
 MONGODB_URI=mongodb+srv://<user>:<pass>@cluster0.xxxxx.mongodb.net/goalflow
 JWT_SECRET=your_super_secret_jwt_key_min_32_chars
 PORT=5000
 CLIENT_URL=http://localhost:5173
-SMTP_USER=your_gmail@gmail.com
-SMTP_PASS=your_gmail_app_password
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_password
 GROQ_API_KEY=your_groq_api_key
+```
 
-# client/.env  (copy from .env.example)
+Create `client/.env`:
+
+```bash
 VITE_API_URL=http://localhost:5000/api
 ```
 
-### 3. Seed demo data
+### Seed Demo Data
 
 ```bash
-cd server && npm run seed
+cd server
+npm run seed
 ```
 
-### 4. Run locally
+### Run the Application
 
 ```bash
-# Terminal 1 — Backend (port 5000)
-cd server && npm run dev
+# backend
+cd server
+npm run dev
 
-# Terminal 2 — Frontend (port 5173)
-cd client && npm run dev
+# frontend
+cd client
+npm run dev
 ```
 
-Open **http://localhost:5173**
+Open `http://localhost:5173` in your browser.
 
----
+## Live Setup Notes
 
-## 🔑 Demo Credentials
+- The frontend expects `VITE_API_URL` to point to the deployed backend.
+- The backend requires `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, `SMTP_USER`, `SMTP_PASS`, and `GROQ_API_KEY`.
+- Demo data is stored in MongoDB and can be reseeded using `server/scripts/seed.js`.
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin / HR | admin@goalflow.com | Admin@123 |
-| Manager | manager@goalflow.com | Manager@123 |
-| Employee | employee@goalflow.com | Employee@123 |
+## API and Supporting Docs
 
----
+- [API documentation](docs/api-documentation.md)
+- [Demo credentials](docs/demo-credentials.md)
+- [Feature test guide](docs/feature-test-guide.md)
 
-## 🌐 Deployment
+## License
 
-| Service | Purpose | URL |
-|---------|---------|-----|
-| Vercel | Frontend | `https://goalflow.vercel.app` |
-| Railway | Backend | `https://goalflow-api.railway.app` |
-| MongoDB Atlas | Database | M0 Free Cluster |
+GoalFlow is part of the AtomQuest project workspace.
 
-### Deploy Frontend (Vercel)
-1. Push repo to GitHub
-2. Import project on vercel.com
-3. Set `VITE_API_URL=https://your-railway-url.railway.app/api`
-4. Deploy
-
-### Deploy Backend (Railway)
-1. New project → Deploy from GitHub
-2. Set all env vars from `server/.env`
-3. Set start command: `npm start`
-
----
-
-## 📁 Project Structure
-
-```
-goalflow/
-├── client/          # React + Vite frontend
-│   └── src/
-│       ├── components/   # UI, layout, goals, dashboard, analytics
-│       ├── pages/        # employee/, manager/, admin/, auth/, shared/
-│       ├── hooks/        # useGoals, useAuth, useWeightage, useCheckInWindow
-│       ├── store/        # Zustand: authStore, goalStore, uiStore
-│       ├── services/     # API service layer
-│       ├── utils/        # progressScore, checkInWindow, constants
-│       └── router/       # ProtectedRoute, RoleRedirect
-├── server/          # Node.js + Express backend
-│   └── src/
-│       ├── models/       # Mongoose schemas
-│       ├── controllers/  # Business logic
-│       ├── routes/       # Express routers
-│       ├── middleware/   # auth, role, audit
-│       ├── services/     # goal, notification, export, groq
-│       └── jobs/         # node-cron escalation jobs
-├── docs/            # API docs, demo credentials
-└── README.md
-```
-
----
-
-## 📐 Architecture
-
-```
-┌─────────────────────────────────┐
-│  CLIENT — React + Vite (Vercel) │
-└──────────────┬──────────────────┘
-               │ HTTPS REST / JWT
-┌──────────────▼──────────────────┐
-│  API — Node.js + Express        │
-│  (Railway)                      │
-│  Auth · Goal · CheckIn ·        │
-│  Report · Admin · Cron Jobs     │
-└──────────────┬──────────────────┘
-               │ Mongoose ODM
-┌──────────────▼──────────────────┐
-│  MongoDB Atlas (M0 Free)        │
-│  users · goals · goalsheets ·   │
-│  checkins · auditlogs · cycles  │
-└──────────────┬──────────────────┘
-               │
-┌──────────────▼──────────────────┐
-│  External Services              │
-│  Nodemailer (Gmail SMTP)        │
-│  Groq API (llama-3.1-8b)        │
-└─────────────────────────────────┘
-```
-
----
-
-*Built for AtomQuest Hackathon 1.0 — GoalFlow © 2025*

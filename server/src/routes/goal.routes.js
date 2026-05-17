@@ -1,8 +1,9 @@
 const express = require('express');
 const {
   getMyGoals, createGoal, updateGoal, deleteGoal, submitSheet,
-  getTeamGoals, approveSheet, returnSheet, inlineEditGoal,
-  unlockGoal, suggestGoalTitles,
+  getTeamGoals, approveSheet, returnSheet, inlineEditGoal, getGoalHistory,
+  getGoalComments, addGoalComment,
+  unlockGoal, suggestGoalTitles, cloneFromLastCycle,
 } = require('../controllers/goal.controller');
 const { protect } = require('../middleware/auth.middleware');
 const { requireRole } = require('../middleware/role.middleware');
@@ -16,6 +17,7 @@ router.get('/my', protect, requireRole('employee'), getMyGoals);
 router.post('/', protect, requireRole('employee'), createGoal);
 router.post('/submit', protect, requireRole('employee'), submitSheet);
 router.post('/suggest', protect, requireRole('employee'), suggestGoalTitles);
+router.post('/clone-from-last-cycle', protect, requireRole('employee'), cloneFromLastCycle);
 
 // Manager/Admin static routes
 router.get('/team', protect, requireRole('manager', 'admin'), getTeamGoals);
@@ -35,6 +37,12 @@ router.get('/employee/:employeeId', protect, requireRole('admin'), async (req, r
 });
 
 // ── Parameterized routes AFTER static routes ─────────────────────────────────
+
+// History
+router.get('/:id/history', protect, getGoalHistory);
+router.get('/:id/comments', protect, getGoalComments);
+router.post('/:id/comments', protect, addGoalComment);
+
 
 // Employee parameterized
 router.put('/:id', protect, requireRole('employee'), updateGoal);

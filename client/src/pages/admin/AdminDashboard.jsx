@@ -44,17 +44,18 @@ export default function AdminDashboard() {
 
   const qoqData = ['Q1', 'Q2', 'Q3', 'Q4'].map((q) => {
     const entry = { name: q };
-    const byEmp = {};
-    goals.forEach((g) => {
-      const score = g[`${q.toLowerCase()}Score`];
-      if (score != null) {
-        if (!byEmp[g.employeeName]) byEmp[g.employeeName] = [];
-        byEmp[g.employeeName].push(score);
-      }
+
+    employees.forEach((employee) => {
+      const employeeGoals = goals.filter((g) => g.employeeName === employee.name);
+      const scores = employeeGoals
+        .map((g) => g[`${q.toLowerCase()}Score`])
+        .filter((score) => score != null);
+
+      entry[employee.name] = scores.length
+        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+        : 0;
     });
-    Object.entries(byEmp).forEach(([name, scores]) => {
-      entry[name] = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-    });
+
     return entry;
   });
 

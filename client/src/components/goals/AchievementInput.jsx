@@ -1,20 +1,29 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { Button } from '../ui/Button';
 import { computeScore } from '../../utils/progressScore';
 import { UOM_OPTIONS } from '../../utils/constants';
 
-export const AchievementInput = ({ goal, onSubmit, loading = false }) => {
+export const AchievementInput = ({ goal, onSubmit, loading = false, prefillValue = null }) => {
   const [previewScore, setPreviewScore] = useState(null);
   const uomOpt = UOM_OPTIONS.find((u) => u.value === goal.uom);
 
-  const { register, handleSubmit, watch, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     defaultValues: {
       actual: '',
       actualDate: '',
+      isBlocked: false,
+      blockerReason: '',
     },
   });
+
+  // Apply any prefilled value from CSV when it changes
+  useEffect(() => {
+    if (prefillValue !== null && prefillValue !== undefined) {
+      setValue('actual', prefillValue);
+    }
+  }, [prefillValue, setValue]);
 
   const actual = watch('actual');
   const actualDate = watch('actualDate');
@@ -30,6 +39,8 @@ export const AchievementInput = ({ goal, onSubmit, loading = false }) => {
     onSubmit({
       actual: goal.uom === 'zero' ? Number(data.actual) : Number(data.actual),
       actualDate: data.actualDate || null,
+      isBlocked: !!data.isBlocked,
+      blockerReason: data.blockerReason || '',
     });
   };
 
@@ -91,6 +102,26 @@ export const AchievementInput = ({ goal, onSubmit, loading = false }) => {
           <span className={`text-lg font-bold ${scoreColor}`}>{liveScore}%</span>
         </motion.div>
       )}
+
+      {/* Blocker toggle + reason */}
+      <div className="mt-2">
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" {...register('isBlocked')} className="form-checkbox" />
+          <span className="text-sm font-medium text-gray-700">🚧 Flag as Blocked</span>
+        </label>
+        {watch('isBlocked') && (
+          <div className="mt-2">
+            <textarea
+              {...register('blockerReason')}
+              placeholder="Describe the blocker (max 200 characters)..."
+              maxLength={200}
+              rows={2}
+              className="w-full text-sm border border-danger/40 rounded-lg px-3 py-2 bg-red-50 text-gray-800 placeholder-gray-400 resize-none"
+            />
+            <p className="text-xs text-gray-400 text-right mt-0.5">{(watch('blockerReason') || '').length}/200</p>
+          </div>
+        )}
+      </div>
 
       <Button type="submit" loading={loading} className="w-full">Log Achievement</Button>
     </form>

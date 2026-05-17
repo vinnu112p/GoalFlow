@@ -1,100 +1,168 @@
 const nodemailer = require('nodemailer');
+const User = require('../models/User.model');
+const Goal = require('../models/Goal.model');
+
+const BASE_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const loginLink = (redirectPath) => `${BASE_URL}/login?redirect=${encodeURIComponent(redirectPath)}`;
 
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.ethereal.email',
+  port: 587,
+  secure: false,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
   },
 });
 
-const BASE_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+console.log('Mailer ready — SMTP user:', process.env.SMTP_USER);
 
-const templates = {
-  goal_submitted: (data) => ({
-    subject: `${data.employeeName} submitted their goals for review`,
-    html: `
-      <div style="font-family: 'Plus Jakarta Sans', sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: #4F46E5; padding: 24px; border-radius: 8px 8px 0 0;">
-          <h1 style="color: white; margin: 0; font-size: 20px;">GoalFlow</h1>
-        </div>
-        <div style="background: #fff; padding: 32px; border: 1px solid #E5E7EB; border-top: none; border-radius: 0 0 8px 8px;">
-          <h2 style="color: #111827;">Goals Submitted for Review</h2>
-          <p style="color: #6B7280;">${data.employeeName} has submitted <strong>${data.goalCount} goals</strong> for your approval.</p>
-          <a href="${BASE_URL}/manager/approvals" style="display: inline-block; background: #4F46E5; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; margin-top: 16px;">Review Goals</a>
-        </div>
-      </div>
-    `,
-  }),
-
-  goal_approved: (data) => ({
-    subject: 'Your goals have been approved! 🎉',
-    html: `
-      <div style="font-family: 'Plus Jakarta Sans', sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: #10B981; padding: 24px; border-radius: 8px 8px 0 0;">
-          <h1 style="color: white; margin: 0; font-size: 20px;">GoalFlow</h1>
-        </div>
-        <div style="background: #fff; padding: 32px; border: 1px solid #E5E7EB; border-top: none; border-radius: 0 0 8px 8px;">
-          <h2 style="color: #111827;">Goals Approved! 🎉</h2>
-          <p style="color: #6B7280;">Your goal sheet has been approved by your manager. Your goals are now locked and active for the cycle.</p>
-          <a href="${BASE_URL}/employee/goals" style="display: inline-block; background: #10B981; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; margin-top: 16px;">View My Goals</a>
-        </div>
-      </div>
-    `,
-  }),
-
-  goal_returned: (data) => ({
-    subject: 'Your goals need revision',
-    html: `
-      <div style="font-family: 'Plus Jakarta Sans', sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: #F59E0B; padding: 24px; border-radius: 8px 8px 0 0;">
-          <h1 style="color: white; margin: 0; font-size: 20px;">GoalFlow</h1>
-        </div>
-        <div style="background: #fff; padding: 32px; border: 1px solid #E5E7EB; border-top: none; border-radius: 0 0 8px 8px;">
-          <h2 style="color: #111827;">Goals Returned for Revision</h2>
-          <p style="color: #6B7280;">Your manager has returned your goal sheet with the following comment:</p>
-          <blockquote style="border-left: 4px solid #F59E0B; padding-left: 16px; color: #374151; margin: 16px 0;">${data.comment || 'Please review and resubmit.'}</blockquote>
-          <a href="${BASE_URL}/employee/goals" style="display: inline-block; background: #F59E0B; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; margin-top: 16px;">Revise Goals</a>
-        </div>
-      </div>
-    `,
-  }),
-
-  checkin_reminder: (data) => ({
-    subject: `Reminder: ${data.quarter} check-in window is open`,
-    html: `
-      <div style="font-family: 'Plus Jakarta Sans', sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: #3B82F6; padding: 24px; border-radius: 8px 8px 0 0;">
-          <h1 style="color: white; margin: 0; font-size: 20px;">GoalFlow</h1>
-        </div>
-        <div style="background: #fff; padding: 32px; border: 1px solid #E5E7EB; border-top: none; border-radius: 0 0 8px 8px;">
-          <h2 style="color: #111827;">${data.quarter} Check-in Window is Open</h2>
-          <p style="color: #6B7280;">It's time to log your quarterly achievements. Please update your progress before the window closes.</p>
-          <a href="${BASE_URL}/employee/quarterly-update" style="display: inline-block; background: #3B82F6; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; margin-top: 16px;">Log Achievements</a>
-        </div>
-      </div>
-    `,
-  }),
+const renderEmail = (title, message, buttonText, buttonLink) => {
+  return `
+    <div style="margin:0;padding:0;background:#F3F4F6;font-family:Inter,Segoe UI,Arial,sans-serif;color:#111827;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;background:#F3F4F6;">
+        <tr>
+          <td align="center">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E5E7EB;box-shadow:0 12px 30px rgba(15,23,42,.08);">
+              <tr>
+                <td style="padding:24px 28px;background:linear-gradient(135deg,#4F46E5 0%,#0F766E 100%);color:#ffffff;">
+                  <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700;">GoalFlow</div>
+                  <div style="font-size:22px;line-height:1.3;font-weight:800;margin-top:8px;">${title}</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:28px;">
+                  <div style="font-size:15px;line-height:1.7;color:#374151;">${message}</div>
+                  <div style="margin-top:28px;">
+                    <a href="${buttonLink}" style="display:inline-block;background:#4F46E5;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;">${buttonText}</a>
+                  </div>
+                  <div style="margin-top:22px;font-size:12px;line-height:1.6;color:#6B7280;">
+                    If the button does not work, copy and paste this link into your browser:<br />
+                    <span style="word-break:break-all;color:#4F46E5;">${buttonLink}</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:16px 28px 24px;font-size:11px;color:#9CA3AF;border-top:1px solid #F3F4F6;">
+                  This is an automated message from GoalFlow. Please do not reply to this email.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  `;
 };
 
-const send = async ({ to, template, data }) => {
+const safeSendMail = async (toEmail, subject, html) => {
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    console.log(`[Email skipped — no SMTP config] To: ${to}, Template: ${template}`);
+    console.log('[Email skipped — no SMTP config] To:', toEmail, 'Subject:', subject);
     return;
   }
-
   try {
-    const { subject, html } = templates[template](data);
     await transporter.sendMail({
       from: `"GoalFlow" <${process.env.SMTP_USER}>`,
-      to,
+      to: toEmail,
       subject,
       html,
     });
-    console.log(`✉️  Email sent: ${template} → ${to}`);
+    console.log('✉️  Email sent →', toEmail, subject);
   } catch (err) {
-    console.error(`Email send failed (${template}):`, err.message);
+    console.error('Email send failed:', err.message);
   }
 };
 
-module.exports = { send };
+const sendGoalSubmittedEmail = async (employeeId, cycleId) => {
+  try {
+    const employee = await User.findById(employeeId).select('name managerId');
+    if (!employee || !employee.managerId) return;
+    const manager = await User.findById(employee.managerId).select('email name');
+    if (!manager || !manager.email) return;
+    const goalCount = await Goal.countDocuments({ employeeId, cycleId });
+
+    const subject = '[GoalFlow] Goal sheet pending your review';
+    const message = `${employee.name} has submitted ${goalCount} goals for your review.`;
+    const html = renderEmail(subject, message, 'Review in GoalFlow', loginLink('/manager/approvals'));
+
+    await safeSendMail(manager.email, subject, html);
+  } catch (err) {
+    console.error('sendGoalSubmittedEmail error:', err.message);
+  }
+};
+
+const sendGoalApprovedEmail = async (employeeId) => {
+  try {
+    const employee = await User.findById(employeeId).select('email name');
+    if (!employee || !employee.email) return;
+
+    const subject = '[GoalFlow] Your goals have been approved 🎉';
+    const message = `Congratulations ${employee.name}! Your goals have been approved.`;
+    const html = renderEmail(subject, message, 'Open GoalFlow', loginLink('/employee/goals'));
+
+    await safeSendMail(employee.email, subject, html);
+  } catch (err) {
+    console.error('sendGoalApprovedEmail error:', err.message);
+  }
+};
+
+const sendGoalReturnedEmail = async (employeeId, managerComment) => {
+  try {
+    const employee = await User.findById(employeeId).select('email name');
+    if (!employee || !employee.email) return;
+
+    const subject = '[GoalFlow] Your goals need revision';
+    const message = `Your manager has returned your goals with the following comment: ${managerComment || 'Please review and resubmit.'}`;
+    const html = renderEmail(subject, message, 'Review and Update', loginLink('/employee/goals'));
+
+    await safeSendMail(employee.email, subject, html);
+  } catch (err) {
+    console.error('sendGoalReturnedEmail error:', err.message);
+  }
+};
+
+const sendBlockerFlaggedEmail = async (employeeId, goalTitle, blockerReason) => {
+  try {
+    const employee = await User.findById(employeeId).select('name managerId');
+    if (!employee || !employee.managerId) return;
+    const manager = await User.findById(employee.managerId).select('email name');
+    if (!manager || !manager.email) return;
+
+    const subject = `[GoalFlow] 🚧 Blocker flagged by ${employee.name}`;
+    const message = `${employee.name} flagged a blocker on "${goalTitle}". Reason: ${blockerReason || 'No reason provided'}`;
+    const html = renderEmail(subject, message, 'Open Team Check-ins', loginLink('/manager/checkins'));
+
+    await safeSendMail(manager.email, subject, html);
+  } catch (err) {
+    console.error('sendBlockerFlaggedEmail error:', err.message);
+  }
+};
+
+const sendEscalationEmail = async (userId, type) => {
+  try {
+    const user = await User.findById(userId).select('email name');
+    if (!user || !user.email) return;
+
+    if (type === 'submit_reminder') {
+      const subject = '[GoalFlow] Reminder: Submit your goals before deadline';
+      const message = `This is a reminder to submit your goals before the deadline.`;
+      const html = renderEmail(subject, message, 'Submit Goals', loginLink('/employee/goals'));
+      await safeSendMail(user.email, subject, html);
+    } else if (type === 'approval_reminder') {
+      const subject = '[GoalFlow] Reminder: Team goals are waiting for your approval';
+      const message = `Some team members have submitted goals and are awaiting your approval.`;
+      const html = renderEmail(subject, message, 'Review Approvals', loginLink('/manager/approvals'));
+      await safeSendMail(user.email, subject, html);
+    }
+  } catch (err) {
+    console.error('sendEscalationEmail error:', err.message);
+  }
+};
+
+module.exports = {
+  sendGoalSubmittedEmail,
+  sendGoalApprovedEmail,
+  sendGoalReturnedEmail,
+  sendBlockerFlaggedEmail,
+  sendEscalationEmail,
+};

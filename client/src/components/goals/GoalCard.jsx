@@ -1,8 +1,12 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
 import { Lock, Edit2, Trash2, Link, TrendingUp, AlertCircle } from 'lucide-react';
 import { StatusBadge } from '../ui/Badge';
 import { ProgressRing } from '../ui/ProgressRing';
 import { UOM_OPTIONS } from '../../utils/constants';
+import PredictionBadge from './PredictionBadge';
+import VersionHistoryModal from './VersionHistoryModal';
+import { CommentThread } from './CommentThread';
 
 const getLatestScore = (achievements) => {
   if (!achievements?.length) return null;
@@ -21,13 +25,16 @@ const SCORE_COLOR = (score) => {
 };
 
 export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
+  const [showHistory, setShowHistory] = useState(false);
+  const [showComments, setShowComments] = useState(false);
   const uomOpt = UOM_OPTIONS.find((u) => u.value === goal.uom);
   const latestScore = getLatestScore(goal.achievements);
-  const canEdit = !goal.isLocked && goal.status !== 'submitted' && goal.status !== 'approved';
+  const canEdit = !goal.isLocked && goal.status !== 'submitted';
   const isReturned = goal.status === 'returned';
 
   return (
-    <motion.div
+    <>
+      <motion.div
       initial={{ opacity: 0, x: -12 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: index * 0.06, ease: [0.4, 0, 0.2, 1] }}
@@ -94,6 +101,13 @@ export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
             )}
           </div>
 
+          {/* Prediction badge (projected Q4 score) */}
+          {goal.achievements?.length > 0 && (
+            <div className="mt-3">
+              <PredictionBadge goal={goal} />
+            </div>
+          )}
+
           {/* Manager comment */}
           {isReturned && goal.managerComment && (
             <div className="mt-3 p-2.5 rounded-xl flex items-start gap-2"
@@ -157,8 +171,42 @@ export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
               )}
             </div>
           )}
+
+          {/* History button (always visible) */}
+          <div className="mt-2">
+            <button onClick={() => setShowHistory(true)} className="text-xs text-gray-400 hover:text-primary transition-colors">
+              📋 History
+            </button>
+            <button
+              onClick={() => setShowComments((value) => !value)}
+              className="ml-3 text-xs text-gray-400 hover:text-primary transition-colors"
+            >
+              💬 Comments
+            </button>
+          </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {showComments && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <CommentThread goalId={goal._id} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
+      {showHistory && (
+        <VersionHistoryModal
+          goalId={goal._id}
+          goalTitle={goal.title}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
+    </>
   );
 };

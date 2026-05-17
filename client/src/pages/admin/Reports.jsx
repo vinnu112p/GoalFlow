@@ -10,20 +10,22 @@ import { QoQChart } from '../../components/analytics/QoQChart';
 import { ThrustAreaChart } from '../../components/analytics/ThrustAreaChart';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { adminService } from '../../services/admin.service';
 import { reportService } from '../../services/report.service';
 import { QUARTERS } from '../../utils/constants';
 
 export default function Reports() {
   const [report, setReport] = useState([]);
   const [completion, setCompletion] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [activeTab, setActiveTab] = useState('achievement');
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   useEffect(() => {
-    Promise.all([reportService.getAchievementReport(), reportService.getCompletionReport()])
-      .then(([r, c]) => { setReport(r.data.data); setCompletion(c.data.data); })
+    Promise.all([adminService.getUsers(), reportService.getAchievementReport(), reportService.getCompletionReport()])
+      .then(([u, r, c]) => { setUsers(u.data.data); setReport(r.data.data); setCompletion(c.data.data); })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -43,17 +45,19 @@ export default function Reports() {
   // Build QoQ data
   const qoqData = QUARTERS.map((q) => {
     const entry = { name: q };
-    const byEmp = {};
-    report.forEach((g) => {
-      const score = g[`${q.toLowerCase()}Score`];
-      if (score != null) {
-        if (!byEmp[g.employeeName]) byEmp[g.employeeName] = [];
-        byEmp[g.employeeName].push(score);
-      }
+
+    const employeeNames = users.filter((user) => user.role === 'employee').map((user) => user.name);
+    employeeNames.forEach((name) => {
+      const scores = report
+        .filter((g) => g.employeeName === name)
+        .map((g) => g[`${q.toLowerCase()}Score`])
+        .filter((score) => score != null);
+
+      entry[name] = scores.length
+        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+        : 0;
     });
-    Object.entries(byEmp).forEach(([name, scores]) => {
-      entry[name] = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-    });
+
     return entry;
   });
 

@@ -39,11 +39,11 @@ const checkUnsubmittedGoals = async (cycle) => {
         type: 'GOAL_NOT_SUBMITTED',
         managerId: emp.managerId,
       });
-      await notificationService.send({
-        to: emp.email,
-        template: 'checkin_reminder',
-        data: { quarter: 'Goal Setting' },
-      });
+      try {
+        await notificationService.sendEscalationEmail(emp._id, 'submit_reminder');
+      } catch (err) {
+        console.error('Escalation send error (submit_reminder):', err.message);
+      }
     }
   }
 };
@@ -74,13 +74,10 @@ const checkPendingApprovals = async (cycle) => {
         cycleId: cycle._id,
         type: 'APPROVAL_PENDING',
       });
-      const manager = await User.findById(sheet.managerId);
-      if (manager) {
-        await notificationService.send({
-          to: manager.email,
-          template: 'checkin_reminder',
-          data: { quarter: 'Approval Pending' },
-        });
+      try {
+        await notificationService.sendEscalationEmail(sheet.managerId, 'approval_reminder');
+      } catch (err) {
+        console.error('Escalation send error (approval_reminder):', err.message);
       }
     }
   }

@@ -51,11 +51,18 @@ const useGoals = () => {
     return res.data.data;
   }, [setSheet, setGoals]);
 
+  const cloneFromLastCycle = useCallback(async () => {
+    const cloned = await goalService.cloneFromLastCycle();
+    setGoals(cloned);
+    toast.success('Goals cloned from last cycle');
+    return cloned;
+  }, [setGoals]);
+
   const totalWeightage = goals.reduce((sum, g) => sum + (g.weightage || 0), 0);
 
   return {
     goals, sheet, cycle, loading, totalWeightage,
-    fetchMyGoals, createGoal, editGoal, deleteGoal, submitSheet,
+    fetchMyGoals, createGoal, editGoal, deleteGoal, submitSheet, cloneFromLastCycle,
   };
 };
 

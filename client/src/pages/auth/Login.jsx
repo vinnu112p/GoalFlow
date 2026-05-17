@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, ArrowRight, Zap } from 'lucide-react';
@@ -26,6 +26,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { setAuth } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm();
 
@@ -36,7 +37,9 @@ export default function Login() {
       const { user, token } = res.data.data;
       setAuth(user, token);
       toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
-      navigate(ROLE_HOME[user.role], { replace: true });
+      const params = new URLSearchParams(location.search);
+      const redirectTo = params.get('redirect');
+      navigate(redirectTo || ROLE_HOME[user.role], { replace: true });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Invalid credentials');
     } finally {

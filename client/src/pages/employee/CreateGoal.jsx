@@ -5,6 +5,7 @@ import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { GoalForm } from '../../components/goals/GoalForm';
 import { Card, CardHeader, CardBody } from '../../components/ui/Card';
+import { EmptyState } from '../../components/ui/EmptyState';
 import useGoals from '../../hooks/useGoals';
 
 export default function CreateGoal() {
@@ -27,15 +28,31 @@ export default function CreateGoal() {
       <PageWrapper>
         <div className="p-6 max-w-2xl mx-auto">
           <h1 className="page-title mb-6">Add New Goal</h1>
-          <Card>
-            <CardBody>
-              <GoalForm
-                onSubmit={handleSubmit}
-                onCancel={() => navigate('/employee/goals')}
-                remainingWeightage={100 - totalWeightage}
-              />
-            </CardBody>
-          </Card>
+          {totalWeightage >= 100 ? (
+            <EmptyState
+              icon="⚖️"
+              title="Goal weightage is full"
+              description="You already have 100% weightage assigned. Reduce an existing goal's weightage before adding another goal."
+              action={(
+                <button
+                  onClick={() => navigate('/employee/goals')}
+                  className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold"
+                >
+                  Back to My Goals
+                </button>
+              )}
+            />
+          ) : (
+            <Card>
+              <CardBody>
+                <GoalForm
+                  onSubmit={handleSubmit}
+                  onCancel={() => navigate('/employee/goals')}
+                  remainingWeightage={100 - totalWeightage}
+                />
+              </CardBody>
+            </Card>
+          )}
         </div>
       </PageWrapper>
     </AppLayout>

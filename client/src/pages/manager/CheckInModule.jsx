@@ -11,6 +11,7 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { Modal } from '../../components/ui/Modal';
 import { checkinService } from '../../services/checkin.service';
 import { QUARTERS, UOM_OPTIONS } from '../../utils/constants';
+import StreakBadge from '../../components/goals/StreakBadge';
 
 export default function CheckInModule() {
   const [quarter, setQuarter] = useState('Q1');
@@ -85,8 +86,11 @@ export default function CheckInModule() {
                     <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
                       {employee.name?.[0]}
                     </div>
-                    <div>
-                      <p className="font-semibold text-gray-900 text-sm">{employee.name}</p>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-gray-900 text-sm">{employee.name}</p>
+                        <StreakBadge goals={goals} />
+                      </div>
                       <p className="text-xs text-gray-400">{employee.department} · {checkIns.length}/{goals.length} logged</p>
                     </div>
                   </div>

@@ -14,6 +14,7 @@ import { CardSkeleton } from '../../components/ui/LoadingSpinner';
 import useGoals from '../../hooks/useGoals';
 import useAuthStore from '../../store/authStore';
 import useCheckInWindow from '../../hooks/useCheckInWindow';
+import CompletionCertificate from '../../components/dashboard/CompletionCertificate';
 
 export default function EmployeeDashboard() {
   const { user } = useAuthStore();
@@ -28,6 +29,14 @@ export default function EmployeeDashboard() {
     const scores = approvedGoals.flatMap((g) => g.achievements?.map((a) => a.progressScore) || []);
     return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
   })();
+
+  // Certificate eligibility (Q4)
+  const q4Scores = goals
+    .map((g) => g.achievements?.find((a) => a.quarter === 'Q4')?.progressScore)
+    .filter((s) => s !== null && s !== undefined);
+
+  const avgQ4Score = q4Scores.length > 0 ? Math.round(q4Scores.reduce((a, b) => a + b, 0) / q4Scores.length) : 0;
+  const isEligibleForCertificate = q4Scores.length === goals.length && avgQ4Score >= 90;
 
   const firstName = user?.name?.split(' ')[0];
   const hour = new Date().getHours();
@@ -69,6 +78,13 @@ export default function EmployeeDashboard() {
             </div>
           </motion.div>
 
+          {/* Certificate CTA */}
+          {isEligibleForCertificate && (
+            <div className="mt-3">
+              <CompletionCertificate employee={user} cycleName={cycle?.name} avgScore={avgQ4Score} goals={goals} />
+            </div>
+          )}
+
           {/* Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard label="Total Goals"    value={goals.length}         icon={Target}     color="primary" index={0} />
@@ -82,6 +98,8 @@ export default function EmployeeDashboard() {
 
           {/* Weightage bar */}
           {goals.length > 0 && <WeightageBar total={totalWeightage} />}
+
+          {/* Benchmark removed */}
 
           {/* CTA banners */}
           {goalSettingOpen && sheet?.sheetStatus === 'draft' && (

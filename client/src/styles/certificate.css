@@ -1,0 +1,7 @@
+.cert { width: 760px; margin: 0 auto; padding: 40px; border: 8px solid #4F46E5; border-radius: 18px; text-align: center; }
+.logo { color: #4F46E5; font-weight: 700; font-size: 28px; }
+.title { font-size: 22px; color: #6B7280; margin-top: 8px; }
+.recipient { font-size: 32px; font-weight: 700; color: #111827; margin: 18px 0; }
+.meta { color: #6B7280; margin-bottom: 18px; }
+.footer { margin-top: 28px; display:flex; justify-content:space-between; align-items:center; }
+.seal { background:#4F46E5;color:white;padding:12px 18px;border-radius:8px;font-weight:700 }

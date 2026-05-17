@@ -14,21 +14,32 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { StatusBadge } from '../../components/ui/Badge';
+import { CloneBanner } from '../../components/goals/CloneBanner';
+import StreakBadge from '../../components/goals/StreakBadge';
 import useGoals from '../../hooks/useGoals';
 import useCheckInWindow from '../../hooks/useCheckInWindow';
 
 export default function MyGoals() {
   const { goals, sheet, cycle, loading, totalWeightage, fetchMyGoals, createGoal, editGoal, deleteGoal, submitSheet } = useGoals();
-  const { goalSettingOpen } = useCheckInWindow(cycle);
+  const { goalSettingOpen, activeWindow } = useCheckInWindow(cycle);
   const [showForm, setShowForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+  const [showCloneBanner, setShowCloneBanner] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => { fetchMyGoals(); }, [fetchMyGoals]);
+
+  useEffect(() => {
+    if (goals.length === 0 && activeWindow === 'goal_setting') {
+      setShowCloneBanner(true);
+    } else {
+      setShowCloneBanner(false);
+    }
+  }, [goals.length, activeWindow]);
 
   const handleCreate = async (data) => {
     setFormLoading(true);
@@ -80,12 +91,17 @@ export default function MyGoals() {
     }
   };
 
-  const canEditGoals = goalSettingOpen || sheet?.sheetStatus === 'returned';
-  
+  const hasEditableUnlockedGoal = goals.some(
+    (goal) => !goal.isLocked && goal.status !== 'submitted'
+  );
+
+  const canEditGoals = goalSettingOpen || sheet?.sheetStatus === 'returned' || hasEditableUnlockedGoal;
+  const canAddMoreGoals = goals.length < 8 && totalWeightage < 100;
+
   const canSubmit = goals.length > 0
-    && (sheet?.sheetStatus === 'draft' || sheet?.sheetStatus === 'returned')
+    && (sheet?.sheetStatus === 'draft' || sheet?.sheetStatus === 'returned' || hasEditableUnlockedGoal)
     && canEditGoals;
-  const isLocked = sheet?.sheetStatus === 'approved';
+  const isLocked = !canEditGoals && sheet?.sheetStatus === 'approved';
 
   if (loading) return (
     <AppLayout>
@@ -98,10 +114,25 @@ export default function MyGoals() {
       {showConfetti && <ReactConfetti recycle={false} numberOfPieces={300} />}
       <PageWrapper>
         <div className="p-6 space-y-5">
+          <AnimatePresence>
+            {showCloneBanner && (
+              <CloneBanner
+                onCloned={() => {
+                  setShowCloneBanner(false);
+                  fetchMyGoals();
+                }}
+                onDismiss={() => setShowCloneBanner(false)}
+              />
+            )}
+          </AnimatePresence>
+
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="page-title">My Goals</h1>
+              <div className="flex items-center gap-3">
+                <h1 className="page-title">My Goals</h1>
+                <StreakBadge goals={goals} />
+              </div>
               <p className="text-sm text-gray-500 mt-0.5">
                 {cycle?.name} · {goals.length}/8 goals
                 {sheet && <span className="ml-2"><StatusBadge status={sheet.sheetStatus} /></span>}
@@ -113,7 +144,7 @@ export default function MyGoals() {
                   <Lock size={14} /> Goals Locked
                 </span>
               )}
-              {canEditGoals && !isLocked && goals.length < 8 && (
+              {canEditGoals && !isLocked && canAddMoreGoals && (
                 <Button onClick={() => { setEditingGoal(null); setShowForm(true); }}>
                   <Plus size={16} /> Add Goal
                 </Button>
@@ -128,6 +159,12 @@ export default function MyGoals() {
 
           {/* Weightage bar */}
           {goals.length > 0 && <WeightageBar total={totalWeightage} />}
+
+          {canEditGoals && !isLocked && !canAddMoreGoals && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              Your goal weightage is already at 100%, so adding another goal is disabled. Reduce an existing goal's weightage first if you want to create a new one.
+            </div>
+          )}
 
           {/* Goal list */}
           {goals.length === 0 ? (

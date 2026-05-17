@@ -9,6 +9,10 @@ const achievementSchema = new mongoose.Schema(
     progressScore:  { type: Number, default: 0 },
     managerComment: { type: String, trim: true, default: null },
     loggedAt:       { type: Date, default: Date.now },
+    // Blocker fields
+    isBlocked:      { type: Boolean, default: false },
+    blockerReason:  { type: String, maxlength: 200, default: '' },
+    blockerFlaggedAt:{ type: Date, default: null },
   },
   { _id: false }
 );
@@ -26,6 +30,7 @@ const goalSchema = new mongoose.Schema(
     weightage:      { type: Number, required: true, min: 10, max: 100 },
     status:         { type: String, enum: ['draft', 'submitted', 'approved', 'returned'], default: 'draft' },
     isLocked:       { type: Boolean, default: false },
+    reapprovalRequired: { type: Boolean, default: false },
     isShared:       { type: Boolean, default: false },
     sharedFrom:     { type: mongoose.Schema.Types.ObjectId, ref: 'SharedGoal', default: null },
     achievements:   [achievementSchema],

@@ -16,6 +16,7 @@ import ManagerDashboard from '../pages/manager/ManagerDashboard';
 import TeamGoals from '../pages/manager/TeamGoals';
 import ApprovalQueue from '../pages/manager/ApprovalQueue';
 import CheckInModule from '../pages/manager/CheckInModule';
+import TriageMode from '../pages/manager/TriageMode';
 
 // Admin
 import AdminDashboard from '../pages/admin/AdminDashboard';
@@ -69,6 +70,10 @@ const router = createBrowserRouter([
   {
     path: '/manager/checkins',
     element: <ProtectedRoute allowedRoles={['manager']}><CheckInModule /></ProtectedRoute>,
+  },
+  {
+    path: '/manager/triage',
+    element: <ProtectedRoute allowedRoles={['manager']}><TriageMode /></ProtectedRoute>,
   },
 
   // Admin routes
