@@ -5,6 +5,8 @@ const Cycle = require('../models/Cycle.model');
 const User = require('../models/User.model');
 const { computeProgressScore, getProgressStatus } = require('../services/goal.service');
 const notificationService = require('../services/notification.service');
+const { logAction } = require('../services/audit.service');
+const { canManageEmployee } = require('../utils/authScope');
 
 // ─── Helper: get active quarter ───────────────────────────────────────────────
 const getActiveQuarter = (cycle) => {
@@ -71,6 +73,12 @@ const logAchievement = async (req, res) => {
       blockerFlaggedAt: isBlocked ? new Date() : null,
     };
 
+    const wasBlocked = goal.isBlocked;
+    const oldReason = goal.blockReason;
+
+    goal.isBlocked = !!isBlocked;
+    goal.blockReason = isBlocked ? (blockerReason || 'Blocked') : null;
+
     if (existingIdx >= 0) {
       goal.achievements[existingIdx] = achievementData;
     } else {
@@ -97,15 +105,61 @@ const logAchievement = async (req, res) => {
           await rg.save();
         }
       }
+    }
 
-      // If blocker flagged, notify manager by email (if configured)
-      if (achievementData.isBlocked) {
-        try {
-          await notificationService.sendBlockerFlaggedEmail(req.user._id, goal.title, achievementData.blockerReason);
-        } catch (err) {
-          console.error('Failed to send blocker notification:', err.message);
-        }
+    // If blocker flagged, notify manager by email (if configured)
+    if (achievementData.isBlocked) {
+      try {
+        await notificationService.sendBlockerFlaggedEmail(req.user._id, goal.title, achievementData.blockerReason);
+      } catch (err) {
+        console.error('Failed to send blocker notification:', err.message);
       }
+    }
+    // Log check-in action
+    await logAction({
+      actor: req.user,
+      action: 'CHECKIN_LOGGED',
+      target: { type: 'checkin', id: checkIn._id, label: `Check-in for ${activeQuarter} on ${goal.title}` },
+      cycleId: goal.cycleId,
+      metadata: { progressScore, progressStatus, actual }
+    });
+
+    // Log blocker flagged action if applicable
+    if (isBlocked) {
+      await logAction({
+        actor: req.user,
+        action: 'BLOCKER_FLAGGED',
+        target: { type: 'goal', id: goal._id, label: goal.title },
+        cycleId: goal.cycleId,
+        metadata: { blockerReason, quarter: activeQuarter }
+      });
+    }
+
+    // Dynamic blocker audit events
+    if (goal.isBlocked && !wasBlocked) {
+      await logAction({
+        actor: req.user,
+        action: 'GOAL_BLOCKED',
+        target: { type: 'goal', id: goal._id, label: goal.title },
+        cycleId: goal.cycleId,
+        metadata: { blockerReason, quarter: activeQuarter }
+      });
+    } else if (!goal.isBlocked && wasBlocked) {
+      await logAction({
+        actor: req.user,
+        action: 'GOAL_UNBLOCKED',
+        target: { type: 'goal', id: goal._id, label: goal.title },
+        cycleId: goal.cycleId,
+        metadata: { quarter: activeQuarter }
+      });
+    } else if (goal.isBlocked && wasBlocked && oldReason !== goal.blockReason) {
+      await logAction({
+        actor: req.user,
+        action: 'BLOCK_REASON_UPDATED',
+        target: { type: 'goal', id: goal._id, label: goal.title },
+        cycleId: goal.cycleId,
+        metadata: { oldReason, newReason: goal.blockReason, quarter: activeQuarter }
+      });
     }
 
     res.json({ success: true, data: checkIn, message: `${activeQuarter} achievement logged` });
@@ -145,6 +199,12 @@ const getTeamCheckIns = async (req, res) => {
 // ─── POST /api/checkins/:goalId/comment ──────────────────────────────────────
 const addComment = async (req, res) => {
   try {
+    const goalForAuth = await Goal.findById(req.params.goalId).select('employeeId');
+    if (!goalForAuth) return res.status(404).json({ success: false, message: 'Goal not found' });
+    if (!(await canManageEmployee(req.user, goalForAuth.employeeId))) {
+      return res.status(403).json({ success: false, message: 'Forbidden: not this employee\'s manager' });
+    }
+
     const { comment, quarter } = req.body;
     const cycle = await Cycle.findOne({ isActive: true });
     const activeQuarter = getActiveQuarter(cycle);
@@ -173,6 +233,15 @@ const addComment = async (req, res) => {
       }
     }
 
+    // Log comment added audit action
+    await logAction({
+      actor: req.user,
+      action: 'COMMENT_ADDED',
+      target: { type: 'checkin', id: checkIn._id, label: `Manager comment on ${targetQuarter} check-in for: ${goal ? goal.title : 'Goal'}` },
+      metadata: { comment, quarter: targetQuarter },
+      cycleId: goal ? goal.cycleId : null,
+    });
+
     res.json({ success: true, data: checkIn, message: 'Comment added' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -182,6 +251,14 @@ const addComment = async (req, res) => {
 // ─── GET /api/checkins/history/:goalId ───────────────────────────────────────
 const getCheckInHistory = async (req, res) => {
   try {
+    const goal = await Goal.findById(req.params.goalId).select('employeeId');
+    if (!goal) return res.status(404).json({ success: false, message: 'Goal not found' });
+
+    const isOwner = goal.employeeId.toString() === req.user._id.toString();
+    if (!isOwner && !(await canManageEmployee(req.user, goal.employeeId))) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+
     const checkIns = await CheckIn.find({ goalId: req.params.goalId }).sort({ quarter: 1 });
     res.json({ success: true, data: checkIns, message: 'Check-in history fetched' });
   } catch (err) {

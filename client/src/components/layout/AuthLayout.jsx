@@ -1,148 +1,115 @@
-import { motion } from 'framer-motion';
-import { Zap, Moon, Sun } from 'lucide-react';
+import { Moon, Sun, Target, GitBranch, BarChart3, ShieldCheck } from 'lucide-react';
 import useUIStore from '../../store/uiStore';
+import { Logo } from '../ui/Logo';
+
+const FEATURES = [
+  { icon: Target, text: 'Cycle-based goal planning with weightage validation' },
+  { icon: GitBranch, text: 'Manager approvals with one-click triage' },
+  { icon: BarChart3, text: 'Live analytics, heatmaps and at-risk radar' },
+  { icon: ShieldCheck, text: 'Immutable audit trail on every action' },
+];
 
 export const AuthLayout = ({ children }) => {
   const { darkMode, toggleDarkMode } = useUIStore();
 
   return (
-    <div className="min-h-screen flex transition-colors duration-200"
-      style={{ background: 'var(--color-bg)' }}>
+    <div className={`relative min-h-screen overflow-hidden transition-colors duration-300 ${
+      darkMode ? 'bg-[#09090b]' : 'bg-[#fafaf8]'
+    }`}>
 
-      {/* ── Left panel — Hero branding ── */}
-      <div
-        className="hidden lg:flex lg:w-1/2 xl:w-3/5 relative flex-col justify-between p-12 overflow-hidden"
-        style={darkMode ? {
-          background: 'linear-gradient(135deg, #0B1020 0%, #111827 60%, #1a1040 100%)',
-        } : {
-          background: 'linear-gradient(135deg, #EEF3FF 0%, #F5F7FB 60%, #EEF7FF 100%)',
-          borderRight: '1px solid var(--color-border)',
-        }}
-      >
-        {/* Background glow orbs */}
+      {/* ── One shared ambient background across the whole screen ── */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {darkMode ? (
           <>
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none animate-glow-pulse"
-              style={{ background: 'radial-gradient(circle, #A855F7 0%, transparent 70%)' }} />
-            <div className="absolute bottom-1/3 right-1/4 w-72 h-72 rounded-full opacity-15 blur-3xl pointer-events-none"
-              style={{ background: 'radial-gradient(circle, #06B6D4 0%, transparent 70%)' }} />
+            <div className="absolute -top-[25%] -left-[10%] w-[60%] h-[60%] rounded-full bg-violet-900/15 blur-[140px]" />
+            <div className="absolute top-[30%] right-[-15%] w-[50%] h-[50%] rounded-full bg-indigo-900/12 blur-[130px]" />
+            <div className="absolute bottom-[-15%] left-[25%] w-[45%] h-[45%] rounded-full bg-emerald-900/8 blur-[120px]" />
           </>
         ) : (
           <>
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-30 blur-3xl pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(74,123,255,0.3) 0%, transparent 70%)' }} />
-            <div className="absolute bottom-1/3 right-1/4 w-72 h-72 rounded-full opacity-25 blur-3xl pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.25) 0%, transparent 70%)' }} />
+            <div className="absolute -top-[25%] -left-[10%] w-[60%] h-[60%] rounded-full bg-violet-200/40 blur-[140px]" />
+            <div className="absolute top-[30%] right-[-15%] w-[50%] h-[50%] rounded-full bg-indigo-200/30 blur-[130px]" />
+            <div className="absolute bottom-[-15%] left-[25%] w-[45%] h-[45%] rounded-full bg-cyan-200/25 blur-[120px]" />
           </>
         )}
+      </div>
+      <div className={`pointer-events-none absolute inset-0 ${
+        darkMode
+          ? 'bg-[radial-gradient(rgba(255,255,255,0.03)_1px,transparent_1px)]'
+          : 'bg-[radial-gradient(rgba(0,0,0,0.04)_1px,transparent_1px)]'
+      } bg-[size:28px_28px]`} />
 
-        {/* Logo */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center"
-            style={{ background: darkMode
-              ? 'linear-gradient(135deg, #A855F7 0%, #06B6D4 100%)'
-              : 'linear-gradient(135deg, #4A7BFF 0%, #06B6D4 100%)' }}>
-            <Zap size={18} className="text-white" />
-          </div>
-          <span className="text-2xl font-bold"
-            style={{ color: darkMode ? '#F9FAFB' : 'var(--color-text-primary)' }}>
-            GoalFlow
-          </span>
-        </div>
+      {/* Theme toggle */}
+      <button
+        onClick={toggleDarkMode}
+        className={`absolute top-6 right-6 z-20 w-9 h-9 rounded-lg flex items-center justify-center border transition-colors duration-200 ${
+          darkMode
+            ? 'border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900'
+            : 'border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
+        }`}
+        aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        {darkMode ? <Sun size={15} /> : <Moon size={15} />}
+      </button>
 
-        {/* Hero content */}
-        <div className="relative z-10 space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-          >
-            <h1 className="text-5xl font-bold leading-tight mb-4"
-              style={{ color: darkMode ? '#F9FAFB' : 'var(--color-text-primary)' }}>
-              Enterprise Goal
-              <br />
-              <span className={darkMode ? "text-gradient-dark" : "text-gradient-light"}>
-                Management
+      <div className="relative z-10 min-h-screen flex">
+
+        {/* ── Left — brand content (transparent, same bg) ── */}
+        <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] flex-col justify-between p-12">
+          <Logo size={36} wordmarkClassName="text-lg" />
+
+          <div className="max-w-md">
+            <h1 className={`text-4xl xl:text-5xl leading-[1.1] tracking-tight font-extrabold ${
+              darkMode ? 'text-zinc-100' : 'text-zinc-900'
+            }`}>
+              Align in real-time.
+              <span
+                className={`block mt-1 font-normal ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}
+                style={{ fontFamily: "'Playfair Display', serif", fontStyle: 'italic' }}
+              >
+                Execute with flow.
               </span>
             </h1>
-            <p className="text-lg leading-relaxed max-w-md"
-              style={{ color: darkMode ? '#9CA3AF' : 'var(--color-text-secondary)' }}>
-              Align your team's goals, track quarterly progress, and drive measurable outcomes with a premium enterprise-grade platform.
+            <p className={`text-sm leading-relaxed mt-5 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+              One workspace for goal planning, approvals, quarterly check-ins and
+              analytics — synced live across your whole organization.
             </p>
-          </motion.div>
 
-          {/* Feature pills */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.5 }}
-            className="flex flex-wrap gap-3"
-          >
-            {['Goal Alignment', 'Quarterly Reviews', 'Team Analytics', 'Cycle Management'].map((f) => (
-              <span key={f}
-                className="px-3 py-1.5 rounded-full text-xs font-semibold"
-                style={darkMode ? {
-                  background: 'rgba(255,255,255,0.06)',
-                  color: '#9CA3AF',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                } : {
-                  background: 'rgba(74,123,255,0.1)',
-                  color: '#4A7BFF',
-                  border: '1px solid rgba(74,123,255,0.2)',
-                }}>
-                {f}
-              </span>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* Footer */}
-        <p className="relative z-10 text-xs"
-          style={{ color: darkMode ? '#4B5563' : 'var(--color-text-muted)' }}>
-          AtomQuest Hackathon 1.0 © 2025
-        </p>
-      </div>
-
-      {/* ── Right panel — Form ── */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 relative">
-
-        {/* Theme toggle — top right of form panel */}
-        <button
-          onClick={toggleDarkMode}
-          className="absolute top-6 right-6 w-9 h-9 rounded-xl flex items-center justify-center
-                     transition-all duration-200 hover:scale-105"
-          style={{
-            background: darkMode ? 'rgba(168,85,247,0.1)' : 'var(--color-surface)',
-            color: darkMode ? '#A855F7' : 'var(--color-text-secondary)',
-            border: '1px solid var(--color-border)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-          title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {darkMode ? <Sun size={15} /> : <Moon size={15} />}
-        </button>
-
-        <div className="w-full max-w-md">
-          {/* Mobile logo */}
-          <div className="flex lg:hidden items-center gap-3 mb-10 justify-center">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: 'linear-gradient(135deg, var(--color-primary) 0%, #06B6D4 100%)' }}>
-              <Zap size={16} className="text-white" />
+            <div className="mt-8 space-y-3.5">
+              {FEATURES.map(({ icon: Icon, text }) => (
+                <div key={text} className="flex items-center gap-3">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
+                    darkMode
+                      ? 'bg-zinc-900/60 border-zinc-800 text-violet-400'
+                      : 'bg-white/80 border-zinc-200 text-violet-600'
+                  }`}>
+                    <Icon size={14} />
+                  </div>
+                  <span className={`text-sm ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>
+                    {text}
+                  </span>
+                </div>
+              ))}
             </div>
-            <span className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-              GoalFlow
-            </span>
           </div>
 
-          {/* Form card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-            className="card p-8"
-          >
-            {children}
-          </motion.div>
+          <p className={`text-xs ${darkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
+            GoalFlow · Role-based OKR platform
+          </p>
+        </div>
+
+        {/* ── Right — form card floating on the same bg ── */}
+        <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
+          <div className="w-full max-w-md">
+            {/* Mobile logo */}
+            <div className="flex lg:hidden justify-center mb-10">
+              <Logo size={34} wordmarkClassName="text-lg" />
+            </div>
+
+            <div className="card p-8">
+              {children}
+            </div>
+          </div>
         </div>
       </div>
     </div>

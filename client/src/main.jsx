@@ -18,22 +18,26 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <Toaster
       position="top-right"
       toastOptions={{
-        duration: 4000,
+        // Snappy toasts — success/info disappear fast, errors linger a beat longer
+        duration: 1200,
         style: {
           fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
           fontSize: '13px',
           fontWeight: '500',
           borderRadius: '12px',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.16)',
-          padding: '12px 16px',
+          boxShadow: 'var(--shadow-lg)',
+          padding: '10px 14px',
+          background: 'var(--color-surface)',
+          color: 'var(--color-text-primary)',
+          border: '1px solid var(--color-border-strong)',
         },
         success: {
-          style: { background: '#EDFAF1', color: '#1a5e35', border: '1px solid #34D39940' },
-          iconTheme: { primary: '#4CD964', secondary: '#fff' },
+          duration: 1000,
+          iconTheme: { primary: '#10B981', secondary: '#fff' },
         },
         error: {
-          style: { background: '#FFF0F0', color: '#8b1a1a', border: '1px solid #FF5E5E40' },
-          iconTheme: { primary: '#FF5E5E', secondary: '#fff' },
+          duration: 2000,
+          iconTheme: { primary: '#F43F5E', secondary: '#fff' },
         },
       }}
     />

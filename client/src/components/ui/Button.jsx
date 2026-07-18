@@ -51,8 +51,8 @@ export const Button = ({
         return { background: 'var(--color-success)' };
       case 'premium':
         return {
-          background: 'linear-gradient(135deg, #A855F7 0%, #06B6D4 100%)',
-          boxShadow: '0 4px 16px rgba(168,85,247,0.3)',
+          background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+          boxShadow: '0 4px 16px rgba(139,92,246,0.25)',
         };
       default:
         return {};

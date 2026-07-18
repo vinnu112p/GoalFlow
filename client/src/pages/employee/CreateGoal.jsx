@@ -1,8 +1,8 @@
+import { Scale } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { GoalForm } from '../../components/goals/GoalForm';
 import { Card, CardHeader, CardBody } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -24,13 +24,13 @@ export default function CreateGoal() {
   };
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 max-w-2xl mx-auto">
           <h1 className="page-title mb-6">Add New Goal</h1>
           {totalWeightage >= 100 ? (
             <EmptyState
-              icon="⚖️"
+              icon={<Scale size={24} />}
               title="Goal weightage is full"
               description="You already have 100% weightage assigned. Reduce an existing goal's weightage before adding another goal."
               action={(
@@ -55,6 +55,6 @@ export default function CreateGoal() {
           )}
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

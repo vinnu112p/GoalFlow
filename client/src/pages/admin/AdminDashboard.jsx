@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Users, Target, BarChart3, Shield, ArrowRight, Zap, Settings, Share2, Calendar } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { StatCard } from '../../components/dashboard/StatCard';
 import { QuarterTimeline } from '../../components/dashboard/QuarterTimeline';
 import { ThrustAreaChart } from '../../components/analytics/ThrustAreaChart';
@@ -15,8 +14,8 @@ import { reportService } from '../../services/report.service';
 import useGoalStore from '../../store/goalStore';
 
 const QUICK_ACTIONS = [
-  { label: 'Manage Cycles',     path: '/admin/cycles',       icon: Calendar, color: '#4A7BFF' },
-  { label: 'Manage Users',      path: '/admin/users',        icon: Users,    color: '#A855F7' },
+  { label: 'Manage Cycles',     path: '/admin/cycles',       icon: Calendar, color: '#06B6D4' },
+  { label: 'Manage Users',      path: '/admin/users',        icon: Users,    color: '#8B5CF6' },
   { label: 'Shared Goals',      path: '/admin/shared-goals', icon: Share2,   color: '#06B6D4' },
   { label: 'View Reports',      path: '/admin/reports',      icon: BarChart3,color: '#FF8A5B' },
 ];
@@ -60,17 +59,17 @@ export default function AdminDashboard() {
   });
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="p-6 space-y-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => <CardSkeleton key={i} />)}
         </div>
       </div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-6">
 
@@ -89,11 +88,11 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center gap-2 px-4 py-2 rounded-xl"
               style={{
-                background: 'linear-gradient(135deg, rgba(168,85,247,0.12) 0%, rgba(6,182,212,0.12) 100%)',
-                border: '1px solid rgba(168,85,247,0.2)',
+                background: 'linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(99,102,241,0.12) 100%)',
+                border: '1px solid rgba(139,92,246,0.2)',
               }}>
-              <Zap size={13} style={{ color: '#A855F7' }} />
-              <span className="text-xs font-semibold" style={{ color: '#A855F7' }}>Admin Access</span>
+              <Zap size={13} style={{ color: '#8B5CF6' }} />
+              <span className="text-xs font-semibold" style={{ color: '#8B5CF6' }}>Admin Access</span>
             </div>
           </motion.div>
 
@@ -154,6 +153,6 @@ export default function AdminDashboard() {
 
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

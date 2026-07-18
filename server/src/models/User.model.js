@@ -10,6 +10,8 @@ const userSchema = new mongoose.Schema(
     department: { type: String, trim: true },
     managerId:  { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     isActive:   { type: Boolean, default: true },
+    onboardingComplete: { type: Boolean, default: false },
+    profilePicture: { type: String, default: '' },
   },
   { timestamps: true }
 );

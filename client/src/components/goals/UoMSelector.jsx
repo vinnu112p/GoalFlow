@@ -19,7 +19,7 @@ export const UoMSelector = ({ value, onChange, error }) => (
           }}
         >
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-lg">{opt.icon}</span>
+            <span className="flex items-center">{opt.icon && <opt.icon size={18} />}</span>
             <span className="text-sm font-semibold" style={{ color: value === opt.value ? 'var(--color-primary)' : 'var(--color-text-primary)' }}>
               {opt.label}
             </span>

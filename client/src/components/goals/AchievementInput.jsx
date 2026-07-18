@@ -1,3 +1,4 @@
+import { Flag } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
@@ -53,7 +54,7 @@ export const AchievementInput = ({ goal, onSubmit, loading = false, prefillValue
         <p className="text-xs text-gray-500 mb-0.5">{goal.thrustArea}</p>
         <p className="text-sm font-semibold text-gray-800">{goal.title}</p>
         <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
-          <span>{uomOpt?.icon} {uomOpt?.label}</span>
+          <span className="inline-flex items-center gap-1">{uomOpt?.icon && <uomOpt.icon size={12} />} {uomOpt?.label}</span>
           {goal.target != null && <span>Target: <strong>{goal.target}</strong></span>}
           {goal.targetDate && <span>By: <strong>{new Date(goal.targetDate).toLocaleDateString()}</strong></span>}
         </div>
@@ -107,7 +108,7 @@ export const AchievementInput = ({ goal, onSubmit, loading = false, prefillValue
       <div className="mt-2">
         <label className="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" {...register('isBlocked')} className="form-checkbox" />
-          <span className="text-sm font-medium text-gray-700">🚧 Flag as Blocked</span>
+          <span className="text-sm font-medium text-gray-700 inline-flex items-center gap-1.5"><Flag size={13} /> Flag as Blocked</span>
         </label>
         {watch('isBlocked') && (
           <div className="mt-2">

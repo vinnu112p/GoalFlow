@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { Share2, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { Button } from '../../components/ui/Button';
 import { Card, CardHeader, CardBody } from '../../components/ui/Card';
 import { UoMSelector } from '../../components/goals/UoMSelector';
@@ -65,7 +64,7 @@ export default function SharedGoalPush() {
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 max-w-3xl mx-auto space-y-5">
           <div>
@@ -169,6 +168,6 @@ export default function SharedGoalPush() {
           </form>
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

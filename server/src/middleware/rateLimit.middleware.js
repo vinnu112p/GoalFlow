@@ -1,40 +1,30 @@
-/**
- * Simple in-memory rate limiter (no extra dependencies).
- * For production, replace with express-rate-limit + Redis.
- */
-const requests = new Map();
+const rateLimit = require('express-rate-limit');
 
-/**
- * createRateLimit(windowMs, max)
- * windowMs — time window in milliseconds
- * max      — max requests per window per IP
- */
-const createRateLimit = (windowMs = 60_000, max = 100) => {
-  return (req, res, next) => {
-    const ip = req.ip || req.connection.remoteAddress || 'unknown';
-    const now = Date.now();
-    const entry = requests.get(ip);
+// Strict — for auth routes (login, register)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // Allow 20 attempts per 15 minutes
+  message: { success: false, message: 'Too many login attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
-    if (!entry || now - entry.start > windowMs) {
-      requests.set(ip, { start: now, count: 1 });
-      return next();
-    }
+// Standard — for general API
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 150, // Allow 150 requests per minute
+  message: { success: false, message: 'Too many requests. Please slow down.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
-    entry.count += 1;
+// Strict — for AI-powered routes (to protect Groq quota)
+const aiLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 10, // Allow 10 requests per minute
+  message: { success: false, message: 'AI suggestion limit reached. Try again in a minute.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
-    if (entry.count > max) {
-      return res.status(429).json({
-        success: false,
-        message: 'Too many requests — please slow down and try again shortly.',
-      });
-    }
-
-    next();
-  };
-};
-
-// Pre-configured limiters
-const authLimiter = createRateLimit(15 * 60_000, 20);   // 20 login attempts per 15 min
-const apiLimiter  = createRateLimit(60_000, 200);        // 200 requests per minute
-
-module.exports = { createRateLimit, authLimiter, apiLimiter };
+module.exports = { authLimiter, apiLimiter, aiLimiter };

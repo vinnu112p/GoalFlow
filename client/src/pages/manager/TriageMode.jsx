@@ -1,3 +1,4 @@
+import { CheckCircle2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -104,7 +105,7 @@ export default function TriageMode() {
   if (total === 0) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4 px-4">
-        <div className="text-6xl">🎉</div>
+        <CheckCircle2 size={56} style={{ color: 'var(--color-success)' }} />
         <h2 className="text-2xl font-bold text-gray-800">All reviews done!</h2>
         <p className="text-gray-500">No pending submissions in the queue.</p>
         <button

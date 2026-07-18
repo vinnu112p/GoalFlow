@@ -1,6 +1,6 @@
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-const COLORS = ['#4A7BFF', '#A855F7', '#06B6D4', '#FF8A5B', '#4CD964', '#FF5E5E', '#FBBF24', '#14B8A6'];
+const COLORS = ['#8B5CF6', '#06B6D4', '#10B981', '#F59E0B', '#6366F1', '#F43F5E', '#FBBF24', '#14B8A6'];
 
 const CustomTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
@@ -35,18 +35,30 @@ export const ThrustAreaChart = ({ goals = [] }) => {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <PieChart>
+        <defs>
+          <filter id="pie-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="2" dy="5" stdDeviation="5" floodColor="#000000" floodOpacity="0.2" />
+          </filter>
+          {COLORS.map((color, idx) => (
+            <linearGradient key={idx} id={`pie-grad-${idx}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={color} />
+              <stop offset="100%" stopColor={color} stopOpacity={0.65} />
+            </linearGradient>
+          ))}
+        </defs>
         <Pie
           data={data}
           cx="50%"
           cy="50%"
-          innerRadius={55}
-          outerRadius={85}
+          innerRadius={58}
+          outerRadius={88}
           paddingAngle={4}
           dataKey="value"
           strokeWidth={0}
+          filter="url(#pie-shadow)"
         >
           {data.map((_, i) => (
-            <Cell key={i} fill={COLORS[i % COLORS.length]} />
+            <Cell key={i} fill={`url(#pie-grad-${i % COLORS.length})`} />
           ))}
         </Pie>
         <Tooltip content={<CustomTooltip />} />

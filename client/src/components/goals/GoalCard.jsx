@@ -1,12 +1,24 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { Lock, Edit2, Trash2, Link, TrendingUp, AlertCircle } from 'lucide-react';
+import { Lock, Edit2, Trash2, Link, TrendingUp, AlertCircle, History, MessageSquare, Clock } from 'lucide-react';
 import { StatusBadge } from '../ui/Badge';
 import { ProgressRing } from '../ui/ProgressRing';
 import { UOM_OPTIONS } from '../../utils/constants';
 import PredictionBadge from './PredictionBadge';
 import VersionHistoryModal from './VersionHistoryModal';
 import { CommentThread } from './CommentThread';
+import { GoalActivityFeed } from './GoalActivityFeed';
+import { BlockerResolutionWidget } from './BlockerResolutionWidget';
+
+const getLatestBlockedAchievement = (achievements) => {
+  if (!achievements?.length) return null;
+  const sorted = [...achievements].sort((a, b) => {
+    const order = { Q4: 4, Q3: 3, Q2: 2, Q1: 1 };
+    return (order[b.quarter] || 0) - (order[a.quarter] || 0);
+  });
+  const latest = sorted[0];
+  return latest?.isBlocked ? latest : null;
+};
 
 const getLatestScore = (achievements) => {
   if (!achievements?.length) return null;
@@ -27,8 +39,10 @@ const SCORE_COLOR = (score) => {
 export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
   const [showHistory, setShowHistory] = useState(false);
   const [showComments, setShowComments] = useState(false);
+  const [showTimeline, setShowTimeline] = useState(false);
   const uomOpt = UOM_OPTIONS.find((u) => u.value === goal.uom);
   const latestScore = getLatestScore(goal.achievements);
+  const blockedAchievement = getLatestBlockedAchievement(goal.achievements);
   const canEdit = !goal.isLocked && goal.status !== 'submitted';
   const isReturned = goal.status === 'returned';
 
@@ -56,9 +70,9 @@ export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
             {goal.isShared && (
               <span className="badge text-[10px]"
                 style={{
-                  background: 'rgba(168,85,247,0.1)',
-                  color: '#A855F7',
-                  border: '1px solid rgba(168,85,247,0.2)',
+                  background: 'rgba(139,92,246,0.1)',
+                  color: '#8B5CF6',
+                  border: '1px solid rgba(139,92,246,0.2)',
                 }}>
                 <Link size={9} /> Shared
               </span>
@@ -84,7 +98,7 @@ export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
           {/* Meta */}
           <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
             <span className="flex items-center gap-1">
-              <span>{uomOpt?.icon}</span>
+              <span className="flex items-center">{uomOpt?.icon && <uomOpt.icon size={12} />}</span>
               <span>{uomOpt?.label}</span>
             </span>
             {goal.target != null && (
@@ -120,6 +134,45 @@ export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
                 <strong>Manager:</strong> {goal.managerComment}
               </p>
             </div>
+          )}
+
+          {/* Dynamic Blocker status alerts */}
+          {goal.effectiveBlockingStatus?.state === 'directly_blocked' && (
+            <div className="mt-3 p-2.5 rounded-xl flex items-start gap-2 bg-red-500/10 border border-red-500/20">
+              <AlertCircle size={14} className="text-red-500 shrink-0 mt-0.5" />
+              <div className="text-xs text-red-650 dark:text-red-400">
+                <strong>Directly Blocked:</strong> {goal.effectiveBlockingStatus.reason || 'Waiting for resolution'}
+              </div>
+            </div>
+          )}
+
+          {goal.effectiveBlockingStatus?.state === 'indirectly_blocked' && (
+            <div className="mt-3 p-2.5 rounded-xl flex items-start gap-2 bg-amber-500/10 border border-amber-500/20">
+              <AlertCircle size={14} className="text-amber-500 shrink-0 mt-0.5" />
+              <div className="text-xs text-amber-650 dark:text-amber-400">
+                <strong>Blocked by Dependency:</strong> Upstream goal <strong className="font-semibold">"{goal.effectiveBlockingStatus.blockedByGoalTitle}"</strong> is blocked.
+              </div>
+            </div>
+          )}
+
+          {/* Dependencies List */}
+          {goal.dependsOn && goal.dependsOn.length > 0 && (
+            <div className="mt-3 text-xs flex flex-wrap items-center gap-x-2 gap-y-1 text-gray-500">
+              <span className="font-semibold text-gray-400 dark:text-gray-500">Depends on:</span>
+              {goal.dependsOn.map((dep) => (
+                <span key={dep._id || dep} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800/30 border border-gray-150 dark:border-gray-800 text-[10px] text-gray-650 dark:text-gray-450 font-medium">
+                  <Link size={9} /> {dep.title || 'Dependency'}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* AI Blocker Resolution Suggestions */}
+          {blockedAchievement && (
+            <BlockerResolutionWidget
+              goalTitle={goal.title}
+              blockerReason={blockedAchievement.blockerReason}
+            />
           )}
         </div>
 
@@ -173,15 +226,27 @@ export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
           )}
 
           {/* History button (always visible) */}
-          <div className="mt-2">
+          <div className="mt-2 flex gap-3">
             <button onClick={() => setShowHistory(true)} className="text-xs text-gray-400 hover:text-primary transition-colors">
-              📋 History
+              <History size={12} className="inline -mt-px mr-1" />History
             </button>
             <button
-              onClick={() => setShowComments((value) => !value)}
-              className="ml-3 text-xs text-gray-400 hover:text-primary transition-colors"
+              onClick={() => {
+                setShowComments((value) => !value);
+                setShowTimeline(false);
+              }}
+              className="text-xs text-gray-400 hover:text-primary transition-colors"
             >
-              💬 Comments
+              <MessageSquare size={12} className="inline -mt-px mr-1" />Comments
+            </button>
+            <button
+              onClick={() => {
+                setShowTimeline((value) => !value);
+                setShowComments(false);
+              }}
+              className="text-xs text-gray-400 hover:text-primary transition-colors"
+            >
+              <Clock size={12} className="inline -mt-px mr-1" />Timeline
             </button>
           </div>
         </div>
@@ -196,6 +261,19 @@ export const GoalCard = ({ goal, onEdit, onDelete, index = 0 }) => {
             className="overflow-hidden"
           >
             <CommentThread goalId={goal._id} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showTimeline && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden mt-3 pt-3 border-t border-gray-100 dark:border-gray-800"
+          >
+            <GoalActivityFeed goalId={goal._id} />
           </motion.div>
         )}
       </AnimatePresence>

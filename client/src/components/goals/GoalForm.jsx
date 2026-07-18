@@ -10,6 +10,7 @@ import { UoMSelector } from './UoMSelector';
 import { THRUST_AREAS } from '../../utils/constants';
 import { goalService } from '../../services/goal.service';
 import useAuthStore from '../../store/authStore';
+import { SmartGoalScorer } from './SmartGoalScorer';
 
 const goalSchema = z.object({
   thrustArea:  z.string().min(1, 'Select a thrust area'),
@@ -19,13 +20,26 @@ const goalSchema = z.object({
   target:      z.coerce.number().positive('Must be positive').optional().or(z.literal('')),
   targetDate:  z.string().optional(),
   weightage:   z.coerce.number().min(10, 'Min 10%').max(100, 'Max 100%'),
+  dependsOn:   z.array(z.string()).optional(),
 });
 
 export const GoalForm = ({ goal, onSubmit, onCancel, loading = false, remainingWeightage = 100 }) => {
   const { user } = useAuthStore();
   const [suggestions, setSuggestions] = useState([]);
   const [loadingSuggest, setLoadingSuggest] = useState(false);
+  const [existingGoals, setExistingGoals] = useState([]);
   const isShared = goal?.isShared;
+
+  useEffect(() => {
+    goalService.getMyGoals()
+      .then((res) => {
+        if (res.data?.success) {
+          // Exclude the current goal being edited from the dependency options
+          setExistingGoals((res.data.data.goals || []).filter((g) => g._id !== goal?._id));
+        }
+      })
+      .catch((err) => console.error('Failed to load goals for dependencies:', err));
+  }, [goal]);
 
   const {
     register, handleSubmit, watch, setValue,
@@ -40,6 +54,7 @@ export const GoalForm = ({ goal, onSubmit, onCancel, loading = false, remainingW
       target:      goal?.target || '',
       targetDate:  goal?.targetDate ? new Date(goal.targetDate).toISOString().split('T')[0] : '',
       weightage:   goal?.weightage || Math.min(remainingWeightage, 100),
+      dependsOn:   goal?.dependsOn?.map((d) => (typeof d === 'object' ? d._id : d)) || [],
     },
   });
 
@@ -64,6 +79,7 @@ export const GoalForm = ({ goal, onSubmit, onCancel, loading = false, remainingW
       ...data,
       target: data.target === '' ? null : Number(data.target),
       targetDate: data.targetDate || null,
+      dependsOn: data.dependsOn || [],
     };
     onSubmit(payload);
   };
@@ -109,6 +125,20 @@ export const GoalForm = ({ goal, onSubmit, onCancel, loading = false, remainingW
           )}
         </div>
         {errors.title && <p className="error-text">{errors.title.message}</p>}
+
+        {/* SMART Goal Scorer Widget */}
+        {!isShared && (
+          <SmartGoalScorer
+            title={watch('title')}
+            description={watch('description')}
+            target={watch('target')}
+            uom={watch('uom')}
+            targetDate={watch('targetDate')}
+            onApplyRewrite={(rewritten) => {
+              setValue('title', rewritten, { shouldValidate: true });
+            }}
+          />
+        )}
 
         {/* AI Suggestion chips */}
         <AnimatePresence>
@@ -209,6 +239,37 @@ export const GoalForm = ({ goal, onSubmit, onCancel, loading = false, remainingW
         />
         {errors.weightage && <p className="error-text">{errors.weightage.message}</p>}
       </div>
+
+      {/* Dependency Selection */}
+      {!isShared && existingGoals.length > 0 && (
+        <div className="space-y-1.5">
+          <label className="label">Depends On (Optional)</label>
+          <div className="p-3 border border-gray-150 dark:border-gray-800 rounded-xl max-h-36 overflow-y-auto space-y-2" style={{ background: 'var(--color-surface-2)' }}>
+            {existingGoals.map((g) => (
+              <label key={g._id} className="flex items-start gap-2.5 text-xs text-gray-700 dark:text-gray-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  value={g._id}
+                  checked={watch('dependsOn')?.includes(g._id)}
+                  onChange={(e) => {
+                    const currentDeps = watch('dependsOn') || [];
+                    if (e.target.checked) {
+                      setValue('dependsOn', [...currentDeps, g._id]);
+                    } else {
+                      setValue('dependsOn', currentDeps.filter(id => id !== g._id));
+                    }
+                  }}
+                  className="mt-0.5 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+                <span className="leading-snug">
+                  <span className="font-semibold text-violet-500">[{g.thrustArea}]</span> {g.title}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="text-[10px] text-gray-400 mt-1">Select other goals in this cycle that must be completed or unblocked first.</p>
+        </div>
+      )}
 
       {/* Actions */}
       <div className="flex justify-end gap-3 pt-2">

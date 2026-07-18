@@ -25,7 +25,7 @@ export const VersionHistoryModal = ({ goalId, goalTitle, onClose }) => {
       <motion.div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
         <motion.div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto" initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} onClick={(e) => e.stopPropagation()}>
           <div className="p-6 border-b border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-900">📋 Version History</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Version History</h2>
             <p className="text-sm text-gray-500 mt-0.5">{goalTitle}</p>
           </div>
 

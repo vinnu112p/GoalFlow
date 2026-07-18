@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Unlock, Search } from 'lucide-react';
+import { Unlock, Search, MousePointerClick, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { StatusBadge } from '../../components/ui/Badge';
@@ -67,7 +66,7 @@ export default function GoalUnlocker() {
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-5">
           <div>
@@ -89,19 +88,19 @@ export default function GoalUnlocker() {
                   />
                 </div>
               </div>
-              <div className="divide-y divide-gray-50 max-h-96 overflow-y-auto">
+              <div className="divide-y divide-gray-50 dark:divide-gray-800/40 max-h-96 overflow-y-auto">
                 {filtered.map((u) => (
                   <div
                     key={u._id}
                     onClick={() => loadGoals(u)}
-                    className={`flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 transition-colors ${selectedUser?._id === u._id ? 'bg-primary-light' : ''}`}
+                    className={`flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors ${selectedUser?._id === u._id ? 'bg-primary-light' : ''}`}
                   >
                     <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                       {u.name?.[0]}
                     </div>
                     <div className="min-w-0">
-                      <p className={`text-sm font-medium truncate ${selectedUser?._id === u._id ? 'text-primary' : 'text-gray-800'}`}>{u.name}</p>
-                      <p className="text-xs text-gray-400">{u.department}</p>
+                      <p className={`text-sm font-medium truncate ${selectedUser?._id === u._id ? 'text-primary' : 'text-gray-800 dark:text-gray-200'}`}>{u.name}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">{u.department}</p>
                     </div>
                   </div>
                 ))}
@@ -111,11 +110,11 @@ export default function GoalUnlocker() {
             {/* Goals panel */}
             <div className="lg:col-span-2 card">
               {!selectedUser ? (
-                <EmptyState icon="👈" title="Select an employee" description="Choose an employee from the list to view their locked goals." />
+                <EmptyState icon={<MousePointerClick size={24} />} title="Select an employee" description="Choose an employee from the list to view their locked goals." />
               ) : loadingGoals ? (
                 <div className="flex justify-center py-12"><LoadingSpinner size="lg" /></div>
               ) : goals.length === 0 ? (
-                <EmptyState icon="🔓" title="No locked goals" description={`${selectedUser.name} has no approved goals to unlock.`} />
+                <EmptyState icon={<Unlock size={24} />} title="No locked goals" description={`${selectedUser.name} has no approved goals to unlock.`} />
               ) : (
                 <div className="p-5 space-y-3">
                   <p className="text-sm font-semibold text-gray-700">{selectedUser.name}'s Goals</p>
@@ -156,7 +155,7 @@ export default function GoalUnlocker() {
         {unlockModal && (
           <div className="space-y-4">
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-              <p className="text-xs text-amber-700 font-medium">⚠ This action will be audit-logged</p>
+              <p className="text-xs text-amber-700 font-medium flex items-center gap-1.5"><AlertTriangle size={12} /> This action will be audit-logged</p>
               <p className="text-sm text-amber-800 mt-1 font-semibold">{unlockModal.title}</p>
             </div>
             <div>
@@ -178,6 +177,6 @@ export default function GoalUnlocker() {
           </div>
         )}
       </Modal>
-    </AppLayout>
+    </>
   );
 }

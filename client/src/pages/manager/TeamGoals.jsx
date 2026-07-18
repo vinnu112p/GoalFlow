@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, ChevronRight, Layers3 } from 'lucide-react';
+import { X, ChevronRight, Layers3, Users } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { StatusBadge } from '../../components/ui/Badge';
 import { ProgressRing } from '../../components/ui/ProgressRing';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -31,19 +30,19 @@ export default function TeamGoals() {
   }, []);
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="flex items-center justify-center h-full"><LoadingSpinner size="lg" /></div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-5">
           <h1 className="page-title">Team Goals</h1>
 
           {teamData.length === 0 ? (
-            <EmptyState icon="👥" title="No team members found" description="Employees assigned to you will appear here." />
+            <EmptyState icon={<Users size={24} />} title="No team members found" description="Employees assigned to you will appear here." />
           ) : (
             <div className="space-y-5">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 items-start">
@@ -134,7 +133,7 @@ export default function TeamGoals() {
                               <div className="min-w-0 flex-1">
                                 <p className="font-medium text-gray-800 truncate">{g.title}</p>
                                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1">{uomOpt?.icon} {g.uom}</span>
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1">{uomOpt?.icon && <uomOpt.icon size={11} />} {g.uom}</span>
                                   <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-primary">Weightage {g.weightage}%</span>
                                   {g.isShared && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-emerald-600">Shared goal</span>}
                                 </div>
@@ -174,6 +173,6 @@ export default function TeamGoals() {
           )}
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

@@ -35,6 +35,9 @@ const goalSchema = new mongoose.Schema(
     sharedFrom:     { type: mongoose.Schema.Types.ObjectId, ref: 'SharedGoal', default: null },
     achievements:   [achievementSchema],
     managerComment: { type: String, trim: true },
+    dependsOn:      [{ type: mongoose.Schema.Types.ObjectId, ref: 'Goal' }],
+    isBlocked:      { type: Boolean, default: false },
+    blockReason:    { type: String, default: null },
   },
   { timestamps: true }
 );

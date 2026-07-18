@@ -8,10 +8,11 @@ export const EmptyState = ({ icon, title, description, action }) => (
     className="flex flex-col items-center justify-center py-16 px-6 text-center"
   >
     {/* Icon container */}
-    <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 text-3xl"
+    <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4"
       style={{
         background: 'var(--color-surface-2)',
         border: '1px solid var(--color-border)',
+        color: 'var(--color-text-muted)',
       }}>
       {icon}
     </div>

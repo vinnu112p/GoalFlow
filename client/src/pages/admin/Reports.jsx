@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Download, ChevronDown, FileText, FileSpreadsheet } from 'lucide-react';
+import { Download, ChevronDown, FileText, FileSpreadsheet, BarChart3, ClipboardList } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { Button } from '../../components/ui/Button';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 import { QoQChart } from '../../components/analytics/QoQChart';
@@ -62,13 +61,13 @@ export default function Reports() {
   });
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="flex items-center justify-center h-full"><LoadingSpinner size="lg" /></div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-5">
           <div className="flex items-center justify-between">
@@ -119,7 +118,7 @@ export default function Reports() {
           {/* Achievement Report */}
           {activeTab === 'achievement' && (
             report.length === 0 ? (
-              <EmptyState icon="📊" title="No data yet" description="Approved goals with check-ins will appear here." />
+              <EmptyState icon={<BarChart3 size={24} />} title="No data yet" description="Approved goals with check-ins will appear here." />
             ) : (
               <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
                 <table className="w-full text-sm min-w-[900px]">
@@ -169,7 +168,7 @@ export default function Reports() {
           {/* Completion Report */}
           {activeTab === 'completion' && (
             completion.length === 0 ? (
-              <EmptyState icon="📋" title="No completion data" />
+              <EmptyState icon={<ClipboardList size={24} />} title="No completion data" />
             ) : (
               <div className="space-y-3">
                 {completion.map(({ employee, goalCount, completion: comp }, i) => (
@@ -223,6 +222,6 @@ export default function Reports() {
           )}
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

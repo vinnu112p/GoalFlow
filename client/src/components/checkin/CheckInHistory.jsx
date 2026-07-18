@@ -1,3 +1,4 @@
+import { BarChart3 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { checkinService } from '../../services/checkin.service';
@@ -19,7 +20,7 @@ export const CheckInHistory = ({ goalId }) => {
 
   if (loading) return <div className="flex justify-center py-6"><LoadingSpinner /></div>;
   if (!history.length) return (
-    <EmptyState icon="📊" title="No check-ins yet" description="Achievements will appear here after quarterly logging." />
+    <EmptyState icon={<BarChart3 size={24} />} title="No check-ins yet" description="Achievements will appear here after quarterly logging." />
   );
 
   return (

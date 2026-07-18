@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Users, ClipboardList, CheckSquare, TrendingUp, ArrowRight, AlertCircle } from 'lucide-react';
+import { AtRiskView } from '../../components/analytics/AtRiskView';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { StatCard } from '../../components/dashboard/StatCard';
 import { QuarterTimeline } from '../../components/dashboard/QuarterTimeline';
+import { TeamSummaryBrief } from '../../components/dashboard/TeamSummaryBrief';
 import { TeamProgressTable } from '../../components/dashboard/TeamProgressTable';
 import { Button } from '../../components/ui/Button';
 import { CardSkeleton } from '../../components/ui/LoadingSpinner';
@@ -33,17 +34,17 @@ export default function ManagerDashboard() {
   const completionRate  = totalMembers > 0 ? Math.round((approvedCount / totalMembers) * 100) : 0;
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="p-6 space-y-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => <CardSkeleton key={i} />)}
         </div>
       </div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-6">
 
@@ -65,6 +66,9 @@ export default function ManagerDashboard() {
 
           {/* Timeline */}
           {cycle && <QuarterTimeline cycle={cycle} />}
+
+          {/* AI Team Summary Briefing */}
+          {cycle && <TeamSummaryBrief cycleId={cycle._id} />}
 
           {/* Pending approval alert */}
           {pendingApprovals > 0 && (
@@ -109,8 +113,16 @@ export default function ManagerDashboard() {
               <TeamProgressTable data={teamData} />
             </div>
           </div>
+
+          {/* Risk Prediction Panel */}
+          {cycle && (
+            <div>
+              <AtRiskView cycleId={cycle._id} />
+            </div>
+          )}
+
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

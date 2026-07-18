@@ -21,6 +21,7 @@ export const goalService = {
   approveSheet: (employeeId) => api.put(`/goals/${employeeId}/approve`),
   returnSheet: (employeeId, comment) => api.put(`/goals/${employeeId}/return`, { comment }),
   inlineEditGoal: (goalId, data) => api.put(`/goals/${goalId}/inline-edit`, data),
+  bulkAction: (employeeIds, action, comment) => api.post('/goals/bulk-action', { employeeIds, action, comment }),
 
   // Admin
   unlockGoal: (goalId, reason) => api.put(`/goals/${goalId}/unlock`, { reason }),

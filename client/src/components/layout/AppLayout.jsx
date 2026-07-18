@@ -1,7 +1,13 @@
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useLocation } from 'react-router-dom';
+import useAuthStore from '../../store/authStore';
+import { connectSocket, disconnectSocket } from '../../services/socket';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { OnboardingFlow } from '../dashboard/OnboardingFlow';
+import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
+import { ShortcutsHelpModal } from '../ui/ShortcutsHelpModal';
 
 const pageVariants = {
   initial: { opacity: 0, y: 8 },
@@ -11,6 +17,34 @@ const pageVariants = {
 
 export const AppLayout = ({ children }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  useEffect(() => {
+    if (user && user._id) {
+      connectSocket(user._id);
+    }
+    return () => {
+      disconnectSocket();
+    };
+  }, [user]);
+
+  useKeyboardShortcuts({
+    'n': () => {
+      if (user && user.role === 'employee') navigate('/employee/goals/create');
+    },
+    'a': () => {
+      if (user && (user.role === 'manager' || user.role === 'admin')) navigate('/manager/approvals');
+    },
+    '?': () => {
+      setShowShortcuts((prev) => !prev);
+    },
+    'Escape': () => {
+      setShowShortcuts(false);
+    }
+  });
+
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--color-bg)' }}>
       <Sidebar />
@@ -25,10 +59,18 @@ export const AppLayout = ({ children }) => {
             exit="exit"
             className="h-full"
           >
-            {children}
+            {children || <Outlet />}
           </motion.div>
         </main>
       </div>
+
+      {/* Onboarding flow overlays */}
+      <OnboardingFlow />
+
+      {/* Keyboard shortcuts cheatsheet */}
+      {showShortcuts && (
+        <ShortcutsHelpModal onClose={() => setShowShortcuts(false)} />
+      )}
     </div>
   );
 };

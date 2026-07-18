@@ -6,7 +6,7 @@ export const PredictionBadge = ({ goal }) => {
   if (!prediction) return null;
 
   const { score, isTimeline } = prediction;
-  const { label, bg, icon } = getPredictionLabel(score);
+  const { label, bg, icon: Icon } = getPredictionLabel(score);
 
   return (
     <motion.div
@@ -15,7 +15,7 @@ export const PredictionBadge = ({ goal }) => {
       transition={{ duration: 0.18 }}
       className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white border border-gray-100`}
     >
-      <span className="text-sm">{icon}</span>
+      <Icon size={13} className="shrink-0" />
       <span>
         {isTimeline ? label : `Projected ${score}% by Q4`}
       </span>

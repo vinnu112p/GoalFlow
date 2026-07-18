@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, PenLine } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { AchievementInput } from '../../components/goals/AchievementInput';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -52,13 +51,13 @@ export default function QuarterlyUpdate() {
   };
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="flex items-center justify-center h-full"><LoadingSpinner size="lg" /></div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-5">
           <div>
@@ -70,7 +69,7 @@ export default function QuarterlyUpdate() {
 
           {approvedGoals.length === 0 ? (
             <EmptyState
-              icon="📝"
+              icon={<PenLine size={24} />}
               title="No locked goals yet"
               description="Once your goals are approved and locked, they will appear here for quarterly updates."
             />
@@ -155,6 +154,6 @@ export default function QuarterlyUpdate() {
           />
         )}
       </Modal>
-    </AppLayout>
+    </>
   );
 }

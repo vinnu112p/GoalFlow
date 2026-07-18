@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Target, CheckSquare, Users, Settings,
   BarChart3, ClipboardList, LogOut, ChevronLeft, ChevronRight,
-  Shield, Calendar, FileText, Share2, AlertTriangle, Unlock, Zap,
+  Shield, Calendar, FileText, Share2, AlertTriangle, Unlock,
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import useUIStore from '../../store/uiStore';
+import { LogoMark } from '../ui/Logo';
 import { authService } from '../../services/auth.service';
 import toast from 'react-hot-toast';
 
@@ -34,9 +35,9 @@ const NAV_ITEMS = {
 };
 
 const ROLE_CONFIG = {
-  employee: { label: 'Employee',  gradient: 'from-blue-500 to-cyan-400' },
-  manager:  { label: 'Manager',   gradient: 'from-purple-500 to-pink-400' },
-  admin:    { label: 'Admin / HR', gradient: 'from-amber-500 to-orange-400' },
+  employee: { label: 'Employee',  gradient: 'from-cyan-500 to-cyan-600' },
+  manager:  { label: 'Manager',   gradient: 'from-violet-500 to-violet-600' },
+  admin:    { label: 'Admin / HR', gradient: 'from-amber-500 to-amber-600' },
 };
 
 export const Sidebar = () => {
@@ -59,18 +60,17 @@ export const Sidebar = () => {
     <motion.aside
       animate={{ width: sidebarOpen ? 240 : 68 }}
       transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      className="relative flex flex-col h-screen flex-shrink-0 overflow-hidden"
+      // NOTE: no overflow-hidden here — the collapse toggle hangs outside the
+      // aside edge and gets clipped otherwise. Inner content clips itself.
+      className="relative flex flex-col h-screen flex-shrink-0"
       style={{
         background: 'var(--color-sidebar-bg)',
         borderRight: '1px solid var(--color-sidebar-border)',
       }}
     >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-4 py-5">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ background: 'linear-gradient(135deg, var(--color-primary) 0%, #06B6D4 100%)' }}>
-          <Zap size={16} className="text-white" />
-        </div>
+      <div className="flex items-center gap-3 px-4 py-5 overflow-hidden">
+        <LogoMark size={34} />
         <AnimatePresence>
           {sidebarOpen && (
             <motion.span
@@ -78,7 +78,7 @@ export const Sidebar = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -8 }}
               transition={{ duration: 0.15 }}
-              className="font-bold text-lg whitespace-nowrap"
+              className="font-extrabold text-lg tracking-tight whitespace-nowrap"
               style={{ color: 'var(--color-text-primary)' }}
             >
               GoalFlow
@@ -162,13 +162,21 @@ export const Sidebar = () => {
       </nav>
 
       {/* User section */}
-      <div className="p-2.5" style={{ borderTop: '1px solid var(--color-sidebar-border)' }}>
+      <div className="p-2.5 overflow-hidden" style={{ borderTop: '1px solid var(--color-sidebar-border)' }}>
         <div className="flex items-center gap-3 px-2 py-2.5 rounded-xl"
           style={{ background: 'var(--color-sidebar-active-bg)' }}>
-          <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${roleCfg.gradient}
-                          flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>
-            {initials}
-          </div>
+          {user?.profilePicture ? (
+            <img
+              src={user.profilePicture}
+              alt={user.name}
+              className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-100 dark:border-gray-800 shadow-sm"
+            />
+          ) : (
+            <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${roleCfg.gradient}
+                            flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-sm`}>
+              {initials}
+            </div>
+          )}
           <AnimatePresence>
             {sidebarOpen && (
               <motion.div
@@ -207,17 +215,19 @@ export const Sidebar = () => {
       {/* Collapse toggle */}
       <button
         onClick={toggleSidebar}
-        className="absolute -right-3.5 top-7 w-7 h-7 rounded-full flex items-center justify-center
-                   transition-all duration-200 hover:scale-110 z-20 shadow-md"
+        aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+        title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+        className="absolute -right-3 top-6 w-6 h-6 rounded-full flex items-center justify-center
+                   transition-colors duration-200 z-30 shadow-md"
         style={{
-          background: 'var(--color-surface)',
-          border: '1.5px solid var(--color-border-strong)',
-          color: 'var(--color-text-secondary)',
+          background: 'var(--color-surface-2)',
+          border: '1px solid var(--color-border-strong)',
+          color: 'var(--color-text-primary)',
         }}
       >
         {sidebarOpen
-          ? <ChevronLeft size={13} />
-          : <ChevronRight size={13} />}
+          ? <ChevronLeft size={14} strokeWidth={2.5} />
+          : <ChevronRight size={14} strokeWidth={2.5} />}
       </button>
     </motion.aside>
   );

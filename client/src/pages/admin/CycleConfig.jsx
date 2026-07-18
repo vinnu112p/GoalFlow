@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { Plus, Calendar, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { Button } from '../../components/ui/Button';
 import { Card, CardHeader, CardBody } from '../../components/ui/Card';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -63,13 +62,13 @@ export default function CycleConfig() {
   };
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="flex items-center justify-center h-full"><LoadingSpinner size="lg" /></div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-5">
           <div className="flex items-center justify-between">
@@ -154,7 +153,7 @@ export default function CycleConfig() {
 
           {/* Existing cycles */}
           {cycles.length === 0 ? (
-            <EmptyState icon="📅" title="No cycles yet" description="Create your first annual cycle to get started." />
+            <EmptyState icon={<Calendar size={24} />} title="No cycles yet" description="Create your first annual cycle to get started." />
           ) : (
             <div className="space-y-3">
               {cycles.map((c, i) => (
@@ -198,6 +197,6 @@ export default function CycleConfig() {
           )}
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

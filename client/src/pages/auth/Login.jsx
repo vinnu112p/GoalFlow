@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { motion } from 'framer-motion';
-import { Eye, EyeOff, ArrowRight, Zap } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, ShieldCheck, Users, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Button } from '../../components/ui/Button';
@@ -16,9 +15,9 @@ const ROLE_HOME = {
 };
 
 const DEMO_CREDS = [
-  { role: 'Admin',    email: 'admin@goalflow.com',    password: 'Admin@123',    color: '#FF8A5B' },
-  { role: 'Manager',  email: 'manager@goalflow.com',  password: 'Manager@123',  color: '#A855F7' },
-  { role: 'Employee', email: 'employee@goalflow.com', password: 'Employee@123', color: '#4A7BFF' },
+  { role: 'Admin',    email: 'admin@goalflow.com',    password: 'Admin@123',    icon: ShieldCheck, color: '#F59E0B' },
+  { role: 'Manager',  email: 'manager@goalflow.com',  password: 'Manager@123',  icon: Users,       color: '#8B5CF6' },
+  { role: 'Employee', email: 'employee@goalflow.com', password: 'Employee@123', icon: User,        color: '#06B6D4' },
 ];
 
 export default function Login() {
@@ -116,26 +115,34 @@ export default function Login() {
       <div className="mt-7 pt-6" style={{ borderTop: '1px solid var(--color-border)' }}>
         <p className="text-xs text-center mb-3 font-medium"
           style={{ color: 'var(--color-text-muted)' }}>
-          Quick access — click to fill credentials
+          Demo workspace — pick a role to fill credentials
         </p>
         <div className="grid grid-cols-3 gap-2">
-          {DEMO_CREDS.map((c) => (
-            <motion.button
-              key={c.role}
-              type="button"
-              onClick={() => fillDemo(c)}
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              className="text-xs py-2.5 px-3 rounded-xl font-semibold transition-all duration-150"
-              style={{
-                background: c.color + '14',
-                color: c.color,
-                border: `1px solid ${c.color}30`,
-              }}
-            >
-              {c.role}
-            </motion.button>
-          ))}
+          {DEMO_CREDS.map((c) => {
+            const Icon = c.icon;
+            return (
+              <button
+                key={c.role}
+                type="button"
+                onClick={() => fillDemo(c)}
+                className="group flex flex-col items-center gap-1.5 text-xs py-3 px-2 rounded-xl font-semibold
+                           transition-colors duration-150 border"
+                style={{
+                  background: 'var(--color-surface-2)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
+                <span
+                  className="w-7 h-7 rounded-lg flex items-center justify-center transition-transform duration-150 group-hover:scale-105"
+                  style={{ background: `${c.color}1a`, color: c.color }}
+                >
+                  <Icon size={14} />
+                </span>
+                {c.role}
+              </button>
+            );
+          })}
         </div>
       </div>
     </AuthLayout>

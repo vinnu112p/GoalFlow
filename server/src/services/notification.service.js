@@ -1,6 +1,8 @@
 const nodemailer = require('nodemailer');
 const User = require('../models/User.model');
 const Goal = require('../models/Goal.model');
+const Notification = require('../models/Notification.model');
+const { emitToUser } = require('../socket/index');
 
 const BASE_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 const loginLink = (redirectPath) => `${BASE_URL}/login?redirect=${encodeURIComponent(redirectPath)}`;
@@ -73,6 +75,33 @@ const safeSendMail = async (toEmail, subject, html) => {
   }
 };
 
+const sendNotification = async ({ recipientId, type, title, body, link, metadata }) => {
+  try {
+    const notification = await Notification.create({
+      recipient: recipientId,
+      type,
+      title,
+      body,
+      link,
+      metadata,
+    });
+
+    emitToUser(recipientId, 'notification:new', {
+      _id: notification._id,
+      type,
+      title,
+      body,
+      link,
+      read: notification.read,
+      createdAt: notification.createdAt,
+    });
+
+    return notification;
+  } catch (err) {
+    console.error('[NotificationService] sendNotification error:', err.message);
+  }
+};
+
 const sendGoalSubmittedEmail = async (employeeId, cycleId) => {
   try {
     const employee = await User.findById(employeeId).select('name managerId');
@@ -86,6 +115,15 @@ const sendGoalSubmittedEmail = async (employeeId, cycleId) => {
     const html = renderEmail(subject, message, 'Review in GoalFlow', loginLink('/manager/approvals'));
 
     await safeSendMail(manager.email, subject, html);
+
+    // Trigger in-app notification
+    await sendNotification({
+      recipientId: employee.managerId,
+      type: 'GOAL_SUBMITTED',
+      title: 'Goal sheet pending your review 📝',
+      body: `${employee.name} has submitted goals for review.`,
+      link: '/manager/approvals',
+    });
   } catch (err) {
     console.error('sendGoalSubmittedEmail error:', err.message);
   }
@@ -101,6 +139,15 @@ const sendGoalApprovedEmail = async (employeeId) => {
     const html = renderEmail(subject, message, 'Open GoalFlow', loginLink('/employee/goals'));
 
     await safeSendMail(employee.email, subject, html);
+
+    // Trigger in-app notification
+    await sendNotification({
+      recipientId: employeeId,
+      type: 'GOAL_APPROVED',
+      title: 'Your goals have been approved 🎉',
+      body: 'Your goals have been approved by your manager.',
+      link: '/employee/goals',
+    });
   } catch (err) {
     console.error('sendGoalApprovedEmail error:', err.message);
   }
@@ -116,6 +163,15 @@ const sendGoalReturnedEmail = async (employeeId, managerComment) => {
     const html = renderEmail(subject, message, 'Review and Update', loginLink('/employee/goals'));
 
     await safeSendMail(employee.email, subject, html);
+
+    // Trigger in-app notification
+    await sendNotification({
+      recipientId: employeeId,
+      type: 'GOAL_RETURNED',
+      title: 'Your goals need revision 🔄',
+      body: `Comment: ${managerComment || 'Please review and resubmit.'}`,
+      link: '/employee/goals',
+    });
   } catch (err) {
     console.error('sendGoalReturnedEmail error:', err.message);
   }
@@ -133,6 +189,15 @@ const sendBlockerFlaggedEmail = async (employeeId, goalTitle, blockerReason) => 
     const html = renderEmail(subject, message, 'Open Team Check-ins', loginLink('/manager/checkins'));
 
     await safeSendMail(manager.email, subject, html);
+
+    // Trigger in-app notification
+    await sendNotification({
+      recipientId: employee.managerId,
+      type: 'BLOCKER_FLAGGED',
+      title: `🚧 Blocker flagged by ${employee.name}`,
+      body: `Blocker on "${goalTitle}": ${blockerReason || 'No reason provided'}`,
+      link: '/manager/checkins',
+    });
   } catch (err) {
     console.error('sendBlockerFlaggedEmail error:', err.message);
   }
@@ -148,11 +213,27 @@ const sendEscalationEmail = async (userId, type) => {
       const message = `This is a reminder to submit your goals before the deadline.`;
       const html = renderEmail(subject, message, 'Submit Goals', loginLink('/employee/goals'));
       await safeSendMail(user.email, subject, html);
+
+      await sendNotification({
+        recipientId: userId,
+        type: 'CHECKIN_REMINDER',
+        title: 'Reminder: Submit your goals ⏰',
+        body: 'Please submit your goals before the deadline.',
+        link: '/employee/goals',
+      });
     } else if (type === 'approval_reminder') {
       const subject = '[GoalFlow] Reminder: Team goals are waiting for your approval';
       const message = `Some team members have submitted goals and are awaiting your approval.`;
       const html = renderEmail(subject, message, 'Review Approvals', loginLink('/manager/approvals'));
       await safeSendMail(user.email, subject, html);
+
+      await sendNotification({
+        recipientId: userId,
+        type: 'GOAL_SUBMITTED',
+        title: 'Reminder: Review pending team goals ⏰',
+        body: 'Team members are awaiting your approval on their goals.',
+        link: '/manager/approvals',
+      });
     }
   } catch (err) {
     console.error('sendEscalationEmail error:', err.message);
@@ -165,4 +246,5 @@ module.exports = {
   sendGoalReturnedEmail,
   sendBlockerFlaggedEmail,
   sendEscalationEmail,
+  sendNotification,
 };

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Send, Lock } from 'lucide-react';
+import { Plus, Send, Lock, BookOpen, Target } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ReactConfetti from 'react-confetti';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { GoalCard } from '../../components/goals/GoalCard';
 import { GoalForm } from '../../components/goals/GoalForm';
 import { WeightageBar } from '../../components/ui/WeightageBar';
@@ -104,13 +103,13 @@ export default function MyGoals() {
   const isLocked = !canEditGoals && sheet?.sheetStatus === 'approved';
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="flex items-center justify-center h-full"><LoadingSpinner size="lg" /></div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       {showConfetti && <ReactConfetti recycle={false} numberOfPieces={300} />}
       <PageWrapper>
         <div className="p-6 space-y-5">
@@ -145,9 +144,14 @@ export default function MyGoals() {
                 </span>
               )}
               {canEditGoals && !isLocked && canAddMoreGoals && (
-                <Button onClick={() => { setEditingGoal(null); setShowForm(true); }}>
-                  <Plus size={16} /> Add Goal
-                </Button>
+                <div className="flex gap-2">
+                  <Button variant="secondary" className="flex items-center gap-1.5" onClick={() => navigate('/employee/templates')}>
+                    <BookOpen size={15} /> Browse Templates
+                  </Button>
+                  <Button onClick={() => { setEditingGoal(null); setShowForm(true); }}>
+                    <Plus size={16} /> Add Goal
+                  </Button>
+                </div>
               )}
               {canSubmit && (
                 <Button variant="success" loading={submitLoading} onClick={handleSubmit}>
@@ -169,11 +173,18 @@ export default function MyGoals() {
           {/* Goal list */}
           {goals.length === 0 ? (
             <EmptyState
-              icon="🎯"
+              icon={<Target size={24} />}
               title="No goals added yet"
               description="Add up to 8 goals. Total weightage must equal 100% before submitting."
               action={canEditGoals && (
-                <Button onClick={() => setShowForm(true)}><Plus size={16} /> Add First Goal</Button>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Button variant="secondary" className="flex items-center gap-1.5" onClick={() => navigate('/employee/templates')}>
+                    <BookOpen size={15} /> Load OKR Template
+                  </Button>
+                  <Button onClick={() => setShowForm(true)}>
+                    <Plus size={16} /> Add First Goal
+                  </Button>
+                </div>
               )}
             />
           ) : (
@@ -224,6 +235,6 @@ export default function MyGoals() {
           <Button variant="danger" onClick={() => handleDelete(showDeleteConfirm)}>Delete</Button>
         </div>
       </Modal>
-    </AppLayout>
+    </>
   );
 }

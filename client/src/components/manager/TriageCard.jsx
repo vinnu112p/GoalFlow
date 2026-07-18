@@ -54,7 +54,7 @@ export const TriageCard = ({ sheet, onApprove, onReturn }) => {
               </div>
 
               <div className="mt-2 text-xs text-gray-500 flex items-center gap-4">
-                <span>{uom?.icon} {uom?.label || goal.uom}</span>
+                <span className="inline-flex items-center gap-1">{uom?.icon && <uom.icon size={12} />} {uom?.label || goal.uom}</span>
                 <span>Target: {goal.target ?? '—'}</span>
               </div>
 

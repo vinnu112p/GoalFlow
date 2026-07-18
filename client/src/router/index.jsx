@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRedirect from './RoleRedirect';
+import { AppLayout } from '../components/layout/AppLayout';
 
 // Auth
 import Login from '../pages/auth/Login';
@@ -10,6 +11,7 @@ import EmployeeDashboard from '../pages/employee/EmployeeDashboard';
 import MyGoals from '../pages/employee/MyGoals';
 import CreateGoal from '../pages/employee/CreateGoal';
 import QuarterlyUpdate from '../pages/employee/QuarterlyUpdate';
+import TemplateLibrary from '../pages/employee/TemplateLibrary';
 
 // Manager
 import ManagerDashboard from '../pages/manager/ManagerDashboard';
@@ -30,83 +32,53 @@ import GoalUnlocker from '../pages/admin/GoalUnlocker';
 // Shared
 import NotFound from '../pages/shared/NotFound';
 import Unauthorized from '../pages/shared/Unauthorized';
+import ProductPage from '../pages/shared/ProductPage';
 
 const router = createBrowserRouter([
-  { path: '/', element: <RoleRedirect /> },
+  { path: '/', element: <ProductPage /> },
   { path: '/login', element: <Login /> },
   { path: '/unauthorized', element: <Unauthorized /> },
 
   // Employee routes
   {
-    path: '/employee/dashboard',
-    element: <ProtectedRoute allowedRoles={['employee']}><EmployeeDashboard /></ProtectedRoute>,
-  },
-  {
-    path: '/employee/goals',
-    element: <ProtectedRoute allowedRoles={['employee']}><MyGoals /></ProtectedRoute>,
-  },
-  {
-    path: '/employee/goals/create',
-    element: <ProtectedRoute allowedRoles={['employee']}><CreateGoal /></ProtectedRoute>,
-  },
-  {
-    path: '/employee/quarterly-update',
-    element: <ProtectedRoute allowedRoles={['employee']}><QuarterlyUpdate /></ProtectedRoute>,
+    element: <ProtectedRoute allowedRoles={['employee']}><AppLayout /></ProtectedRoute>,
+    children: [
+      { path: '/employee/dashboard', element: <EmployeeDashboard /> },
+      { path: '/employee/goals', element: <MyGoals /> },
+      { path: '/employee/goals/create', element: <CreateGoal /> },
+      { path: '/employee/quarterly-update', element: <QuarterlyUpdate /> },
+      { path: '/employee/templates', element: <TemplateLibrary /> },
+    ]
   },
 
   // Manager routes
   {
-    path: '/manager/dashboard',
-    element: <ProtectedRoute allowedRoles={['manager']}><ManagerDashboard /></ProtectedRoute>,
-  },
-  {
-    path: '/manager/team-goals',
-    element: <ProtectedRoute allowedRoles={['manager']}><TeamGoals /></ProtectedRoute>,
-  },
-  {
-    path: '/manager/approvals',
-    element: <ProtectedRoute allowedRoles={['manager']}><ApprovalQueue /></ProtectedRoute>,
-  },
-  {
-    path: '/manager/checkins',
-    element: <ProtectedRoute allowedRoles={['manager']}><CheckInModule /></ProtectedRoute>,
-  },
-  {
-    path: '/manager/triage',
-    element: <ProtectedRoute allowedRoles={['manager']}><TriageMode /></ProtectedRoute>,
+    element: <ProtectedRoute allowedRoles={['manager']}><AppLayout /></ProtectedRoute>,
+    children: [
+      { path: '/manager/dashboard', element: <ManagerDashboard /> },
+      { path: '/manager/team-goals', element: <TeamGoals /> },
+      { path: '/manager/approvals', element: <ApprovalQueue /> },
+      { path: '/manager/checkins', element: <CheckInModule /> },
+      { path: '/manager/triage', element: <TriageMode /> },
+    ]
   },
 
   // Admin routes
   {
-    path: '/admin/dashboard',
-    element: <ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>,
-  },
-  {
-    path: '/admin/cycles',
-    element: <ProtectedRoute allowedRoles={['admin']}><CycleConfig /></ProtectedRoute>,
-  },
-  {
-    path: '/admin/users',
-    element: <ProtectedRoute allowedRoles={['admin']}><OrgManagement /></ProtectedRoute>,
-  },
-  {
-    path: '/admin/audit',
-    element: <ProtectedRoute allowedRoles={['admin']}><AuditLogs /></ProtectedRoute>,
-  },
-  {
-    path: '/admin/reports',
-    element: <ProtectedRoute allowedRoles={['admin']}><Reports /></ProtectedRoute>,
-  },
-  {
-    path: '/admin/shared-goals',
-    element: <ProtectedRoute allowedRoles={['admin']}><SharedGoalPush /></ProtectedRoute>,
-  },
-  {
-    path: '/admin/unlock',
-    element: <ProtectedRoute allowedRoles={['admin']}><GoalUnlocker /></ProtectedRoute>,
+    element: <ProtectedRoute allowedRoles={['admin']}><AppLayout /></ProtectedRoute>,
+    children: [
+      { path: '/admin/dashboard', element: <AdminDashboard /> },
+      { path: '/admin/cycles', element: <CycleConfig /> },
+      { path: '/admin/users', element: <OrgManagement /> },
+      { path: '/admin/audit', element: <AuditLogs /> },
+      { path: '/admin/reports', element: <Reports /> },
+      { path: '/admin/shared-goals', element: <SharedGoalPush /> },
+      { path: '/admin/unlock', element: <GoalUnlocker /> },
+    ]
   },
 
   { path: '*', element: <NotFound /> },
 ]);
 
 export default router;
+

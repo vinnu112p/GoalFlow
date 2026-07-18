@@ -53,11 +53,11 @@ const getUsers = async (req, res) => {
 
 const createUser = async (req, res) => {
   try {
-    const { name, email, password, role, department, managerId } = req.body;
+    const { name, email, password, role, department, managerId, profilePicture } = req.body;
     const existing = await User.findOne({ email });
     if (existing) return res.status(400).json({ success: false, message: 'Email already in use' });
 
-    const user = await User.create({ name, email, password, role, department, managerId: managerId || null });
+    const user = await User.create({ name, email, password, role, department, managerId: managerId || null, profilePicture: profilePicture || '' });
     res.status(201).json({ success: true, data: user.toJSON(), message: 'User created' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -66,10 +66,10 @@ const createUser = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
-    const { name, role, department, managerId, isActive } = req.body;
+    const { name, role, department, managerId, isActive, profilePicture } = req.body;
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      { name, role, department, managerId: managerId || null, isActive },
+      { name, role, department, managerId: managerId || null, isActive, profilePicture },
       { new: true }
     );
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });

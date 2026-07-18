@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, BarChart3 } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { Button } from '../../components/ui/Button';
 import { ProgressRing } from '../../components/ui/ProgressRing';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -48,7 +47,7 @@ export default function CheckInModule() {
   };
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-5">
           <div className="flex items-center justify-between">
@@ -70,7 +69,7 @@ export default function CheckInModule() {
           {loading ? (
             <div className="flex justify-center py-12"><LoadingSpinner size="lg" /></div>
           ) : teamData.length === 0 ? (
-            <EmptyState icon="📊" title="No check-in data" description="No team members have logged achievements for this quarter yet." />
+            <EmptyState icon={<BarChart3 size={24} />} title="No check-in data" description="No team members have logged achievements for this quarter yet." />
           ) : (
             <div className="space-y-4">
               {teamData.map(({ employee, goals, checkIns }, i) => (
@@ -114,7 +113,7 @@ export default function CheckInModule() {
                           <tr key={g._id} className="border-t border-gray-50 hover:bg-gray-50/50">
                             <td className="py-3 px-4">
                               <p className="font-medium text-gray-800 text-xs">{g.title}</p>
-                              <p className="text-xs text-gray-400">{uomOpt?.icon} {g.thrustArea}</p>
+                              <p className="text-xs text-gray-400 flex items-center gap-1">{uomOpt?.icon && <uomOpt.icon size={11} />} {g.thrustArea}</p>
                             </td>
                             <td className="py-3 px-3 text-xs text-gray-500">{g.target ?? '—'}</td>
                             <td className="py-3 px-3 text-xs font-medium text-gray-700">{ci?.actual ?? <span className="text-gray-300">—</span>}</td>
@@ -160,6 +159,6 @@ export default function CheckInModule() {
           </div>
         )}
       </Modal>
-    </AppLayout>
+    </>
   );
 }

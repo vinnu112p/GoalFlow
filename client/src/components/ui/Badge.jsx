@@ -6,7 +6,7 @@ export const Badge = ({ children, color = 'gray', className = '' }) => {
     amber:  { bg: 'var(--color-warning-light)', color: 'var(--color-warning)', border: 'transparent' },
     red:    { bg: 'var(--color-danger-light)', color: 'var(--color-danger)', border: 'transparent' },
     indigo: { bg: 'var(--color-primary-light)', color: 'var(--color-primary)', border: 'transparent' },
-    purple: { bg: 'rgba(168,85,247,0.1)', color: '#A855F7', border: 'transparent' },
+    purple: { bg: 'rgba(139,92,246,0.1)', color: '#8B5CF6', border: 'transparent' },
   };
 
   const s = styles[color] || styles.gray;

@@ -1,3 +1,4 @@
+import { TrendingUp, AlertTriangle, TrendingDown } from 'lucide-react';
 export const QUARTER_NUMBER = { Q1: 1, Q2: 2, Q3: 3, Q4: 4 };
 
 export const predictProgress = ({ uom, target, achievements }) => {
@@ -36,7 +37,7 @@ export const predictProgress = ({ uom, target, achievements }) => {
 };
 
 export const getPredictionLabel = (score) => {
-  if (score >= 90) return { label: 'On track', color: 'text-success', bg: 'bg-emerald-50', icon: '📈' };
-  if (score >= 70) return { label: 'Needs attention', color: 'text-warning', bg: 'bg-amber-50', icon: '⚠️' };
-  return { label: 'At risk', color: 'text-danger', bg: 'bg-red-50', icon: '🔻' };
+  if (score >= 90) return { label: 'On track', color: 'text-success', bg: 'bg-emerald-50', icon: TrendingUp };
+  if (score >= 70) return { label: 'Needs attention', color: 'text-warning', bg: 'bg-amber-50', icon: AlertTriangle };
+  return { label: 'At risk', color: 'text-danger', bg: 'bg-red-50', icon: TrendingDown };
 };

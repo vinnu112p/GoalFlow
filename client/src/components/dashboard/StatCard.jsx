@@ -5,34 +5,29 @@ import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 const COLOR_CONFIGS = {
   primary: {
-    iconBg:   'rgba(74,123,255,0.12)',
+    iconBg:   'var(--color-primary-light)',
     iconColor:'var(--color-primary)',
     accent:   'var(--color-primary)',
-    glowDark: 'rgba(74,123,255,0.15)',
   },
   success: {
-    iconBg:   'rgba(76,217,100,0.12)',
+    iconBg:   'var(--color-success-light)',
     iconColor:'var(--color-success)',
     accent:   'var(--color-success)',
-    glowDark: 'rgba(76,217,100,0.1)',
   },
   warning: {
-    iconBg:   'rgba(255,138,91,0.12)',
+    iconBg:   'var(--color-warning-light)',
     iconColor:'var(--color-warning)',
     accent:   'var(--color-warning)',
-    glowDark: 'rgba(255,138,91,0.1)',
   },
   danger: {
-    iconBg:   'rgba(255,94,94,0.12)',
+    iconBg:   'var(--color-danger-light)',
     iconColor:'var(--color-danger)',
     accent:   'var(--color-danger)',
-    glowDark: 'rgba(255,94,94,0.1)',
   },
   info: {
-    iconBg:   'rgba(77,168,255,0.12)',
+    iconBg:   'var(--color-info-light)',
     iconColor:'var(--color-info)',
     accent:   'var(--color-info)',
-    glowDark: 'rgba(77,168,255,0.1)',
   },
 };
 

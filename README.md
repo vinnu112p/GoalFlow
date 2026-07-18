@@ -1,194 +1,140 @@
 # GoalFlow
 
-Live app: https://goal-flows.vercel.app
+A role-based OKR and goal management platform with real-time sync, AI-assisted goal writing, and full audit history.
 
-GoalFlow is a role-based goal management and performance tracking platform. It helps organizations replace spreadsheets, scattered email threads, and manual review loops with one system for goal planning, approvals, quarterly check-ins, analytics, and reporting.
+**Live demo:** https://goal-flows.vercel.app
 
-## What Problem It Solves
+GoalFlow replaces the spreadsheet-and-email loop that goal setting usually turns into. Employees draft measurable goals for a cycle, managers review and approve them in one click, progress gets logged in quarterly check-in windows, and admins track the whole organization from a single console — with every action pushed live over WebSockets and written to an immutable audit log.
 
-Goal setting often breaks down when ownership, approvals, reminders, and review history are spread across multiple tools. GoalFlow centralizes that process so teams can:
-
-- define measurable goals for each cycle,
-- review and approve goals with managers,
-- record quarterly progress,
-- track blockers and comments,
-- analyze performance across employees and cycles,
-- generate reports and certificates from the same source of truth.
-
-## Core Features
+## Features
 
 | Area | What it does |
 |------|--------------|
-| Authentication | Secure sign-in with employee, manager, and admin roles |
-| Goal creation | Add up to 8 goals per cycle with weightage validation and UoM support |
-| Approval flow | Managers can approve, return, unlock, or triage goals quickly |
-| Quarterly check-ins | Employees log achievements during time-based check-in windows |
-| Prediction | Goal cards show projected progress from logged achievements |
-| Version history | Goal changes are stored as snapshots for review and comparison |
-| Comments | Threaded discussion keeps feedback attached to each goal |
-| Blockers | Employees can flag blocked progress during check-ins |
-| Clone last cycle | Employees can reuse approved goals from the previous cycle |
-| Analytics | Dashboard charts and reports show team and cycle performance |
-| Certificates | Eligible employees can download a completion certificate |
-| Exports | Reports can be downloaded as CSV or Excel |
+| Role workspaces | Separate employee, manager, and admin experiences behind JWT auth |
+| Goal creation | Up to 8 weighted goals per cycle with four unit-of-measure scoring models |
+| AI goal assistant | Groq (Llama 3.1) scores drafts against SMART criteria and rewrites weak goals |
+| Approval workflow | Approve, return with comments, bulk-approve, or quick-triage a whole queue |
+| Real-time sync | Socket.io pushes approvals, comments, and notifications instantly — no refresh |
+| Quarterly check-ins | Time-gated windows for logging achievements, with progress prediction |
+| Blockers & dependencies | Flag blocked goals; blocking status cascades through dependent goals |
+| Notifications | In-app notification center plus email (Nodemailer) and toast alerts |
+| Analytics | Cycle-over-cycle trends, contribution heatmap, at-risk employee radar |
+| Audit log | Every create, approval, unlock, and export recorded and queryable by admins |
+| Templates | Reusable goal templates per department and role |
+| Reports & exports | CSV / Excel exports and completion certificates |
+| Theming | Full light / dark theme across the app and the product landing page |
 
-## Tech Stack
+## Tech stack
 
-### Frontend
+**Frontend** — React 18, Vite, Tailwind CSS, Zustand, React Hook Form + Zod, Recharts, Socket.io client, Framer Motion, GSAP.
 
-| Technology | Purpose |
-|------------|---------|
-| React 18 | UI framework |
-| Vite | Build tooling and dev server |
-| Tailwind CSS | Styling |
-| Framer Motion | UI animations |
-| Zustand | State management |
-| React Hook Form | Form handling |
-| Zod | Validation |
-| Recharts | Analytics charts |
-| React Router | Routing |
+**Backend** — Node.js, Express, MongoDB (Mongoose), Socket.io, JWT with refresh-token rotation, bcrypt, node-cron, Nodemailer, Groq API, Swagger.
 
-### Backend
+## Security
 
-| Technology | Purpose |
-|------------|---------|
-| Node.js | Server runtime |
-| Express.js | REST API |
-| MongoDB Atlas | Database |
-| Mongoose | Data modeling |
-| JWT | Authentication |
-| bcryptjs | Password hashing |
-| node-cron | Scheduled jobs |
-| nodemailer | Email notifications |
-| xlsx | Spreadsheet export |
-| Groq API | AI goal suggestions |
+- Short-lived (15 min) JWT access tokens paired with an httpOnly, sameSite-strict refresh cookie
+- Helmet security headers and strict CORS pinned to the client origin
+- Route-level rate limiting (stricter on auth and AI endpoints)
+- Server-side input sanitization against NoSQL injection
+- Manager/admin authorization checks scoped to the reporting hierarchy on every goal action
+- Append-only audit log for all sensitive operations
 
-## Live Link
+## Project structure
 
-| Environment | URL |
-|-------------|-----|
-| Production | https://goal-flows.vercel.app |
-
-## Demo Details
-
-The seeded database includes multiple accounts so you can test the full application flow without manual setup.
-
-| Role | Email | Password | Use Case |
-|------|-------|----------|----------|
-| Admin | admin@goalflow.com | Admin@123 | Full access to admin screens, users, cycles, and reports |
-| Manager | manager@goalflow.com | Manager@123 | Approval queue, team review, quick triage |
-| Employee 1 | employee@goalflow.com | Employee@123 | Goal setting, editing, comments, returned goal revision |
-| Employee 2 | employee2@goalflow.com | Employee@123 | Locked goals, quarterly progress, certificate, streak badge |
-| Employee 3 | employee3@goalflow.com | Employee@123 | Clone goals from the previous cycle |
-| Employee 4 | employee4@goalflow.com | Employee@123 | Submitted goals for triage and approval testing |
-
-## Folder Structure
-
-```text
+```
 goalflow/
 ├── client/
 │   └── src/
-│       ├── components/     # UI components, dashboard cards, goal widgets, analytics
-│       ├── hooks/          # Data and window state hooks
-│       ├── pages/          # Employee, manager, admin, auth pages
-│       ├── router/         # Route definitions and guards
-│       ├── services/       # API clients and request wrappers
-│       ├── store/          # Zustand stores
-│       ├── styles/         # Global styles and component styles
-│       └── utils/          # Scoring, constants, parsing helpers
-├── server/
-│   └── src/
-│       ├── config/         # Database and app constants
-│       ├── controllers/    # Request handlers
-│       ├── jobs/           # Scheduled background jobs
-│       ├── middleware/     # Auth, role, audit, rate limiting
-│       ├── models/         # Mongoose schemas
-│       ├── routes/         # Express routes
-│       └── services/       # Notifications, exports, AI, goal logic
-├── docs/                   # API docs, demo credentials, test guide
-└── README.md
+│       ├── components/     # UI kit, dashboard widgets, goal cards, analytics, product page
+│       ├── hooks/          # Data fetching, notifications, window state
+│       ├── pages/          # Employee, manager, admin, auth, and public pages
+│       ├── router/         # Routes and role guards
+│       ├── services/       # Axios API clients, socket client
+│       ├── store/          # Zustand stores (auth, UI, goals)
+│       ├── styles/         # Design tokens and global styles
+│       └── utils/          # Scoring, prediction, constants
+└── server/
+    ├── scripts/            # Database seeding
+    └── src/
+        ├── config/         # DB, env validation, Swagger
+        ├── controllers/    # Request handlers
+        ├── jobs/           # Scheduled reminders (node-cron)
+        ├── middleware/     # Auth, roles, rate limits, sanitization, audit
+        ├── models/         # Mongoose schemas
+        ├── routes/         # Versioned REST routes (/api/v1)
+        ├── services/       # Notifications, AI, exports, goal logic
+        ├── socket/         # Socket.io server and user registry
+        └── tests/          # Jest + Supertest API tests
 ```
 
-## How It Works
+## Getting started
 
-1. An employee creates goals for the active cycle.
-2. The manager reviews the goals and can approve, return, or unlock them.
-3. Once goals are approved, employees log quarterly achievements.
-4. The system calculates progress and stores the check-in history.
-5. Managers and admins review performance in dashboards and reports.
-6. Eligible employees can download a completion certificate.
-
-## Local Setup
-
-### Prerequisites
-
-- Node.js 20 or newer
-- npm 10 or newer
-- MongoDB Atlas connection string
-
-### Install Dependencies
+Requires Node.js 20+ and a MongoDB connection string (Atlas free tier works).
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/goalflow.git
-cd goalflow
+git clone https://github.com/vinnu112p/GoalFlow.git
+cd GoalFlow
 cd server && npm install
 cd ../client && npm install
 ```
 
-### Environment Variables
-
 Create `server/.env`:
 
-```bash
-MONGODB_URI=mongodb+srv://<user>:<pass>@cluster0.xxxxx.mongodb.net/goalflow
-JWT_SECRET=your_super_secret_jwt_key_min_32_chars
+```
+MONGODB_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/goalflow
+JWT_SECRET=<random string, 32+ chars>
+JWT_REFRESH_SECRET=<random string, 32+ chars>
 PORT=5000
 CLIENT_URL=http://localhost:5173
-SMTP_USER=your_smtp_user
-SMTP_PASS=your_smtp_password
-GROQ_API_KEY=your_groq_api_key
+SMTP_USER=<gmail address>
+SMTP_PASS=<gmail app password>
+GROQ_API_KEY=<groq api key>
 ```
 
 Create `client/.env`:
 
-```bash
-VITE_API_URL=http://localhost:5000/api
+```
+VITE_API_URL=http://localhost:5000/api/v1
+VITE_SOCKET_URL=http://localhost:5000
 ```
 
-### Seed Demo Data
+Seed demo data and run both apps:
 
 ```bash
-cd server
-npm run seed
+cd server && npm run seed && npm run dev   # API on :5000
+cd client && npm run dev                   # app on :5173
 ```
 
-### Run the Application
+Interactive API documentation is served at `http://localhost:5000/api-docs` (Swagger UI).
+
+## Demo accounts
+
+The seed script creates accounts for every role:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@goalflow.com | Admin@123 |
+| Manager | manager@goalflow.com | Manager@123 |
+| Employee | employee@goalflow.com | Employee@123 |
+
+Additional employee accounts (`employee2` – `employee4`, same password) demonstrate locked goals, cycle cloning, and the triage queue.
+
+## Testing
 
 ```bash
-# backend
-cd server
-npm run dev
-
-# frontend
-cd client
-npm run dev
+cd server && npm test    # Jest + Supertest API tests
+cd client && npm test    # Vitest + Testing Library component tests
 ```
 
-Open `http://localhost:5173` in your browser.
+## How a goal moves through the system
 
-## Live Setup Notes
+1. An employee drafts weighted goals for the active cycle; the AI assistant scores them against SMART criteria.
+2. The goal sheet is submitted and appears in the manager's approval queue in real time.
+3. The manager approves, returns with comments, or triages the queue in bulk.
+4. During each quarterly window the employee logs achievements; scores and predictions update live.
+5. Managers and admins monitor dashboards, heatmaps, and at-risk projections, and export reports.
+6. Every step lands in the audit log; eligible employees can download a completion certificate at cycle end.
 
-- The frontend expects `VITE_API_URL` to point to the deployed backend.
-- The backend requires `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, `SMTP_USER`, `SMTP_PASS`, and `GROQ_API_KEY`.
-- Demo data is stored in MongoDB and can be reseeded using `server/scripts/seed.js`.
+---
 
-## API and Supporting Docs
-
-- [API documentation](docs/api-documentation.md)
-- [Demo credentials](docs/demo-credentials.md)
-- [Feature test guide](docs/feature-test-guide.md)
-
-## License
-
-GoalFlow is part of the AtomQuest project workspace.
-
+Built by Vinayak Patel as part of the AtomQuest project workspace.

@@ -1,29 +1,30 @@
+import { TrendingUp, TrendingDown, CalendarDays, Target, PenLine, BarChart3, Trophy } from 'lucide-react';
 export const UOM_OPTIONS = [
   {
     value: 'numeric_min',
     label: 'Numeric (Higher = Better)',
-    icon: '📈',
+    icon: TrendingUp,
     example: 'Sales Revenue, Leads Closed, Customer Satisfaction',
     description: 'Achievement ÷ Target × 100. Higher actual = better score.',
   },
   {
     value: 'numeric_max',
     label: 'Numeric (Lower = Better)',
-    icon: '📉',
+    icon: TrendingDown,
     example: 'TAT, Cost Per Unit, Bug Count',
     description: 'Target ÷ Actual × 100. Lower actual = better score.',
   },
   {
     value: 'timeline',
     label: 'Timeline (Date-based)',
-    icon: '📅',
+    icon: CalendarDays,
     example: 'Project Delivery, Compliance Deadline, Launch Date',
     description: '100 if completed on/before target date. Penalized by days overdue.',
   },
   {
     value: 'zero',
     label: 'Zero-based (Zero = Success)',
-    icon: '🎯',
+    icon: Target,
     example: 'Safety Incidents, Critical Defects, Escalations',
     description: '100 if actual = 0, else 0. Zero occurrences = perfect score.',
   },
@@ -58,11 +59,11 @@ export const PROGRESS_STATUSES = {
 };
 
 export const TIMELINE_WINDOWS = [
-  { key: 'goal_setting', label: 'Goal Setting', month: 'May', icon: '📝' },
-  { key: 'Q1', label: 'Q1 Check-in', month: 'July', icon: '📊' },
-  { key: 'Q2', label: 'Q2 Check-in', month: 'October', icon: '📊' },
-  { key: 'Q3', label: 'Q3 Check-in', month: 'January', icon: '📊' },
-  { key: 'Q4', label: 'Q4 / Annual', month: 'March', icon: '🏆' },
+  { key: 'goal_setting', label: 'Goal Setting', month: 'May', icon: PenLine },
+  { key: 'Q1', label: 'Q1 Check-in', month: 'July', icon: BarChart3 },
+  { key: 'Q2', label: 'Q2 Check-in', month: 'October', icon: BarChart3 },
+  { key: 'Q3', label: 'Q3 Check-in', month: 'January', icon: BarChart3 },
+  { key: 'Q4', label: 'Q4 / Annual', month: 'March', icon: Trophy },
 ];
 
 export const MAX_GOALS = 8;

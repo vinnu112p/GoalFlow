@@ -40,10 +40,18 @@ export const TeamProgressTable = ({ data = [] }) => {
               >
                 <td>
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                      style={{ background: 'linear-gradient(135deg, var(--color-primary) 0%, #06B6D4 100%)' }}>
-                      {initials}
-                    </div>
+                    {employee?.profilePicture ? (
+                      <img
+                        src={employee.profilePicture}
+                        alt={employee.name}
+                        className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-100 dark:border-gray-800 shadow-sm"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-sm"
+                        style={{ background: 'linear-gradient(135deg, var(--color-primary) 0%, #06B6D4 100%)' }}>
+                        {initials}
+                      </div>
+                    )}
                     <div>
                       <p className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)' }}>
                         {employee.name}

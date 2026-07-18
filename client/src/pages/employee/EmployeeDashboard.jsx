@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { analyticsService } from '../../services/analytics.service';
+import { HeatmapCalendar } from '../../components/analytics/HeatmapCalendar';
+import { CycleHistoryChart } from '../../components/analytics/CycleHistoryChart';
 import { Target, CheckSquare, TrendingUp, Layers, ArrowRight, Bell } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AppLayout } from '../../components/layout/AppLayout';
 import { StatCard } from '../../components/dashboard/StatCard';
 import { QuarterTimeline } from '../../components/dashboard/QuarterTimeline';
 import { WeightageBar } from '../../components/ui/WeightageBar';
@@ -22,7 +24,26 @@ export default function EmployeeDashboard() {
   const { windowLabel, goalSettingOpen, checkInOpen, activeWindow } = useCheckInWindow(cycle);
   const navigate = useNavigate();
 
+  const [cycleHistory, setCycleHistory] = useState([]);
+  const [checkinActivity, setCheckinActivity] = useState([]);
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+
   useEffect(() => { fetchMyGoals(); }, [fetchMyGoals]);
+
+  useEffect(() => {
+    if (user?._id) {
+      Promise.all([
+        analyticsService.getCycleHistory(user._id),
+        analyticsService.getCheckinActivity(user._id)
+      ])
+        .then(([historyRes, activityRes]) => {
+          if (historyRes.data?.success) setCycleHistory(historyRes.data.data);
+          if (activityRes.data?.success) setCheckinActivity(activityRes.data.data);
+        })
+        .catch((err) => console.error('Error loading analytics:', err))
+        .finally(() => setAnalyticsLoading(false));
+    }
+  }, [user?._id]);
 
   const approvedGoals = goals.filter((g) => g.status === 'approved');
   const avgScore = (() => {
@@ -43,17 +64,17 @@ export default function EmployeeDashboard() {
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   if (loading) return (
-    <AppLayout>
+    <>
       <div className="p-6 space-y-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => <CardSkeleton key={i} />)}
         </div>
       </div>
-    </AppLayout>
+    </>
   );
 
   return (
-    <AppLayout>
+    <>
       <PageWrapper>
         <div className="p-6 space-y-6">
 
@@ -173,7 +194,7 @@ export default function EmployeeDashboard() {
 
             {goals.length === 0 ? (
               <EmptyState
-                icon="🎯"
+                icon={<Target size={24} />}
                 title="No goals yet"
                 description="Start by adding your goals for this cycle."
                 action={goalSettingOpen && (
@@ -190,8 +211,25 @@ export default function EmployeeDashboard() {
               </div>
             )}
           </div>
+
+          {/* Performance Analytics & Activity */}
+          <div className="grid lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+              <HeatmapCalendar data={checkinActivity} />
+            </div>
+            <div>
+              <div className="card p-5 space-y-4">
+                <div className="border-b border-gray-100 dark:border-gray-800 pb-3">
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Cycle History</h3>
+                  <p className="text-[11px] text-gray-400">Chronological cycle-on-cycle completion performance</p>
+                </div>
+                <CycleHistoryChart data={cycleHistory} />
+              </div>
+            </div>
+          </div>
+
         </div>
       </PageWrapper>
-    </AppLayout>
+    </>
   );
 }

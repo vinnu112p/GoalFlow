@@ -91,7 +91,13 @@ const exportReport = async (req, res) => {
     const cycle = await Cycle.findOne({ isActive: true });
     if (!cycle) return res.status(400).json({ success: false, message: 'No active cycle' });
 
-    const goals = await Goal.find({ cycleId: cycle._id }).populate('employeeId', 'name department');
+    let employeeFilter = {};
+    if (req.user.role === 'manager') {
+      const team = await User.find({ managerId: req.user._id, isActive: true });
+      employeeFilter = { employeeId: { $in: team.map((m) => m._id) } };
+    }
+
+    const goals = await Goal.find({ cycleId: cycle._id, ...employeeFilter }).populate('employeeId', 'name department');
 
     const data = goals.map((g) => {
       const getQ = (q) => g.achievements.find((a) => a.quarter === q);
@@ -137,17 +143,15 @@ const getAuditLogs = async (req, res) => {
     const { page = 1, limit = 50, startDate, endDate, actorId, action } = req.query;
     const filter = {};
     if (startDate || endDate) {
-      filter.timestamp = {};
-      if (startDate) filter.timestamp.$gte = new Date(startDate);
-      if (endDate) filter.timestamp.$lte = new Date(endDate);
+      filter.createdAt = {};
+      if (startDate) filter.createdAt.$gte = new Date(startDate);
+      if (endDate) filter.createdAt.$lte = new Date(endDate);
     }
-    if (actorId) filter.actorId = actorId;
+    if (actorId) filter['actor.userId'] = actorId;
     if (action) filter.action = action;
 
     const logs = await AuditLog.find(filter)
-      .populate('actorId', 'name email')
-      .populate('goalId', 'title')
-      .sort({ timestamp: -1 })
+      .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(Number(limit));
 

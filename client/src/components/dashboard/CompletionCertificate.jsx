@@ -1,3 +1,4 @@
+import { Trophy } from 'lucide-react';
 import React from 'react';
 
 export const CompletionCertificate = ({ employee, cycleName, avgScore, goals }) => {
@@ -48,8 +49,8 @@ export const CompletionCertificate = ({ employee, cycleName, avgScore, goals }) 
   };
 
   return (
-    <button onClick={handlePrint} className="text-sm px-3 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600">
-      🏆 Download Certificate
+    <button onClick={handlePrint} className="text-sm px-3 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 inline-flex items-center gap-1.5">
+      <Trophy size={14} /> Download Certificate
     </button>
   );
 };

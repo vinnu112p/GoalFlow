@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#4F46E5"/>
-  <path d="M8 16 L14 22 L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="gf-tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#gf-tile)"/>
+  <circle cx="32" cy="32" r="14" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="68 20" transform="rotate(-55 32 32)"/>
+  <circle cx="32" cy="32" r="5.5" fill="#fff"/>
+  <circle cx="50" cy="17" r="3.5" fill="#fff" fill-opacity="0.85"/>
 </svg>

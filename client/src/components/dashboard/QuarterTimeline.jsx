@@ -86,7 +86,7 @@ export const QuarterTimeline = ({ cycle }) => {
                 </div>
 
                 <div className="text-center">
-                  <p className="text-sm mb-0.5">{w.icon}</p>
+                  <p className="mb-0.5 flex justify-center" style={{ color: s.labelColor }}>{w.icon && <w.icon size={14} />}</p>
                   <p className="text-xs font-semibold leading-tight"
                     style={{ color: s.labelColor }}>
                     {w.label}
@@ -102,7 +102,6 @@ export const QuarterTimeline = ({ cycle }) => {
                 <div className="flex-1 h-0.5 mt-4 mx-1">
                   <motion.div
                     className="h-full rounded-full"
-                    style={{ background: s.lineColor }}
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
                     transition={{ duration: 0.6, delay: i * 0.1, ease: 'easeOut' }}
