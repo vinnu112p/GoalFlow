@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '../ui/Button';
 import { UoMSelector } from './UoMSelector';
@@ -118,9 +118,10 @@ export const GoalForm = ({ goal, onSubmit, onCancel, loading = false, remainingW
               loading={loadingSuggest}
               onClick={handleSuggest}
               className="flex-shrink-0"
-              title="AI Suggestions"
+              title="Suggest goals"
+              aria-label="Suggest goals"
             >
-              <Sparkles size={15} />
+              <Lightbulb size={15} strokeWidth={1.5} aria-hidden="true" />
             </Button>
           )}
         </div>

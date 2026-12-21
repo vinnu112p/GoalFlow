@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, RefreshCw, CheckCircle2, AlertTriangle, AlertCircle, ListPlus, ShieldAlert } from 'lucide-react';
+import { FileText, RefreshCw, CheckCircle2, AlertTriangle, AlertCircle, ListPlus, ShieldAlert } from 'lucide-react';
 import { aiService } from '../../services/ai.service';
 import { Button } from '../ui/Button';
 import toast from 'react-hot-toast';
@@ -32,15 +32,21 @@ export const TeamSummaryBrief = ({ cycleId }) => {
   };
 
   return (
-    <div className="card p-5 border border-violet-500/10 bg-gradient-to-br from-violet-500/[0.02] to-fuchsia-500/[0.02]">
-      <div className="flex items-center justify-between gap-4 mb-4 border-b border-gray-100 dark:border-gray-800 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center text-violet-500">
-            <Sparkles size={16} className="animate-pulse" />
+    <div className="card p-5">
+      <div
+        className="flex items-center justify-between gap-4 mb-4 pb-3"
+        style={{ borderBottom: '1px solid var(--color-border)' }}
+      >
+        <div className="flex items-center gap-2.5">
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+            style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-secondary)' }}
+          >
+            <FileText size={16} strokeWidth={1.5} aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">AI Team Summary Briefing</h3>
-            <p className="text-[11px] text-gray-400">Generate executive summary & recommended actions using Groq AI</p>
+            <h3 className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>Team summary briefing</h3>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Summary and suggested follow-ups for the active cycle</p>
           </div>
         </div>
         <Button
@@ -48,9 +54,9 @@ export const TeamSummaryBrief = ({ cycleId }) => {
           variant="secondary"
           loading={loading}
           onClick={fetchSummary}
-          className="flex items-center gap-1.5 hover:scale-102 transition-transform text-xs"
+          className="text-xs shrink-0"
         >
-          {summary ? <><RefreshCw size={12} /> Regenerate</> : <><Sparkles size={12} /> Generate Insights</>}
+          {summary ? <><RefreshCw size={13} strokeWidth={1.5} /> Regenerate</> : 'Generate summary'}
         </Button>
       </div>
 
@@ -170,9 +176,9 @@ export const TeamSummaryBrief = ({ cycleId }) => {
             animate={{ opacity: 1 }}
             className="flex flex-col items-center justify-center py-6 text-center"
           >
-            <Sparkles size={24} className="text-violet-400/40 mb-2" />
-            <p className="text-xs text-gray-500">Insights are not generated for the current cycle yet.</p>
-            <p className="text-[10px] text-gray-400 mt-0.5">Click "Generate Insights" above to start analyzing team stats.</p>
+            <FileText size={20} strokeWidth={1.5} className="mb-2" style={{ color: 'var(--color-text-muted)' }} aria-hidden="true" />
+            <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>No summary generated for this cycle yet.</p>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Select Generate summary to review team status.</p>
           </motion.div>
         )}
       </AnimatePresence>

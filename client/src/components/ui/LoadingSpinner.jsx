@@ -8,6 +8,8 @@ export const LoadingSpinner = ({ size = 'md', className = '' }) => {
 
   return (
     <div
+      role="status"
+      aria-label="Loading"
       className={`${sizes[size]} rounded-full animate-spin ${className}`}
       style={{
         borderColor: 'var(--color-border-strong)',

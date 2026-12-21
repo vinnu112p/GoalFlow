@@ -22,6 +22,16 @@ export const AppLayout = ({ children }) => {
   const [showShortcuts, setShowShortcuts] = useState(false);
 
   useEffect(() => {
+    if (!document.getElementById('gf-mono-font')) {
+      const link = document.createElement('link');
+      link.id = 'gf-mono-font';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap';
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  useEffect(() => {
     if (user && user._id) {
       connectSocket(user._id);
     }

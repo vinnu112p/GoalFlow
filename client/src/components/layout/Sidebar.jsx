@@ -35,9 +35,9 @@ const NAV_ITEMS = {
 };
 
 const ROLE_CONFIG = {
-  employee: { label: 'Employee',  gradient: 'from-cyan-500 to-cyan-600' },
-  manager:  { label: 'Manager',   gradient: 'from-violet-500 to-violet-600' },
-  admin:    { label: 'Admin / HR', gradient: 'from-amber-500 to-amber-600' },
+  employee: { label: 'Employee' },
+  manager:  { label: 'Manager' },
+  admin:    { label: 'Admin / HR' },
 };
 
 export const Sidebar = () => {
@@ -69,16 +69,16 @@ export const Sidebar = () => {
       }}
     >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-4 py-5 overflow-hidden">
-        <LogoMark size={34} />
+      <div className="flex items-center gap-2.5 px-4 py-4 overflow-hidden">
+        <LogoMark size={26} />
         <AnimatePresence>
           {sidebarOpen && (
             <motion.span
-              initial={{ opacity: 0, x: -8 }}
+              initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={{ duration: 0.15 }}
-              className="font-extrabold text-lg tracking-tight whitespace-nowrap"
+              exit={{ opacity: 0, x: -6 }}
+              transition={{ duration: 0.14 }}
+              className="font-semibold text-[16px] tracking-[-0.02em] whitespace-nowrap"
               style={{ color: 'var(--color-text-primary)' }}
             >
               GoalFlow
@@ -94,9 +94,9 @@ export const Sidebar = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="px-5 mb-1"
+            className="px-4 mt-2 mb-1.5"
           >
-            <span className="text-[10px] font-bold uppercase tracking-widest"
+            <span className="text-xs font-medium"
               style={{ color: 'var(--color-text-muted)' }}>
               Navigation
             </span>
@@ -172,8 +172,14 @@ export const Sidebar = () => {
               className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-100 dark:border-gray-800 shadow-sm"
             />
           ) : (
-            <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${roleCfg.gradient}
-                            flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-sm`}>
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0"
+              style={{
+                background: 'var(--color-surface)',
+                color: 'var(--color-text-primary)',
+                border: '1px solid var(--color-border-strong)',
+              }}
+            >
               {initials}
             </div>
           )}

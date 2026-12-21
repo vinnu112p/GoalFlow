@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -53,80 +51,80 @@
 
 @layer base {
   :root {
-    /* Light theme — zinc neutrals, violet accent (matches the product page) */
-    --color-bg:              #FAFAF8;
+    /* Light theme — warm stone neutrals, cobalt accent */
+    --color-bg:              #FAFAF9;
     --color-surface:         #FFFFFF;
-    --color-surface-2:       #F4F4F5;
-    --color-border:          #E4E4E7;
-    --color-border-strong:   #D4D4D8;
-    --color-text-primary:    #18181B;
-    --color-text-secondary:  #52525B;
-    --color-text-muted:      #A1A1AA;
+    --color-surface-2:       #F3F3F1;
+    --color-border:          rgba(23,23,23,0.08);
+    --color-border-strong:   rgba(23,23,23,0.14);
+    --color-text-primary:    #171717;
+    --color-text-secondary:  #4A4A4F;
+    --color-text-muted:      #66666E;
 
-    --color-primary:         #7C3AED;
-    --color-primary-light:   rgba(124,58,237,0.08);
-    --color-primary-dark:    #6D28D9;
-    --color-primary-glow:    rgba(124,58,237,0.15);
+    --color-primary:         #1D4ED8;
+    --color-primary-light:   rgba(29,78,216,0.08);
+    --color-primary-dark:    #1E40AF;
+    --color-primary-glow:    rgba(29,78,216,0.14);
 
-    --color-success:         #10B981;
-    --color-success-light:   rgba(16,185,129,0.10);
-    --color-warning:         #F59E0B;
-    --color-warning-light:   rgba(245,158,11,0.12);
-    --color-danger:          #F43F5E;
-    --color-danger-light:    rgba(244,63,94,0.10);
-    --color-info:            #06B6D4;
-    --color-info-light:      rgba(6,182,212,0.10);
+    --color-success:         #15803D;
+    --color-success-light:   rgba(21,128,61,0.09);
+    --color-warning:         #B45309;
+    --color-warning-light:   rgba(180,83,9,0.10);
+    --color-danger:          #BE123C;
+    --color-danger-light:    rgba(190,18,60,0.09);
+    --color-info:            #0369A1;
+    --color-info-light:      rgba(3,105,161,0.09);
 
-    --color-sidebar-bg:      #FFFFFF;
-    --color-sidebar-border:  #E4E4E7;
-    --color-sidebar-text:    #52525B;
-    --color-sidebar-active:  #7C3AED;
-    --color-sidebar-active-bg: rgba(124,58,237,0.08);
+    --color-sidebar-bg:      #F7F7F5;
+    --color-sidebar-border:  rgba(23,23,23,0.08);
+    --color-sidebar-text:    #4A4A4F;
+    --color-sidebar-active:  #171717;
+    --color-sidebar-active-bg: rgba(23,23,23,0.055);
 
-    --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-md:   0 4px 16px rgba(0,0,0,0.07);
-    --shadow-lg:   0 8px 32px rgba(0,0,0,0.09);
-    --shadow-card: 0 1px 4px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.03);
+    --shadow-sm:   0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:   0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg:   0 12px 32px rgba(0,0,0,0.08);
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.04);
 
-    --radius-card: 0.875rem;
-    --transition:  200ms ease-in-out;
+    --radius-card: 0.75rem;
+    --transition:  160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .dark {
-    /* Dark theme — near-black zinc, glassy surfaces (matches the product page) */
-    --color-bg:              #09090B;
-    --color-surface:         #111113;
-    --color-surface-2:       #18181B;
-    --color-border:          rgba(255,255,255,0.07);
-    --color-border-strong:   rgba(255,255,255,0.12);
+    /* Dark theme — graphite neutrals, clear blue accent */
+    --color-bg:              #111214;
+    --color-surface:         #17181B;
+    --color-surface-2:       #202226;
+    --color-border:          rgba(244,244,245,0.08);
+    --color-border-strong:   rgba(244,244,245,0.14);
     --color-text-primary:    #F4F4F5;
-    --color-text-secondary:  #A1A1AA;
-    --color-text-muted:      #71717A;
+    --color-text-secondary:  #A9AEB8;
+    --color-text-muted:      #8B919E;
 
-    --color-primary:         #8B5CF6;
-    --color-primary-light:   rgba(139,92,246,0.12);
-    --color-primary-dark:    #7C3AED;
-    --color-primary-glow:    rgba(139,92,246,0.20);
+    --color-primary:         #60A5FA;
+    --color-primary-light:   rgba(96,165,250,0.12);
+    --color-primary-dark:    #3B82F6;
+    --color-primary-glow:    rgba(96,165,250,0.18);
 
-    --color-success:         #34D399;
-    --color-success-light:   rgba(52,211,153,0.10);
-    --color-warning:         #FBBF24;
-    --color-warning-light:   rgba(251,191,36,0.10);
-    --color-danger:          #FB7185;
-    --color-danger-light:    rgba(251,113,133,0.10);
-    --color-info:            #22D3EE;
-    --color-info-light:      rgba(34,211,238,0.10);
+    --color-success:         #4CC38A;
+    --color-success-light:   rgba(76,195,138,0.12);
+    --color-warning:         #E5A93C;
+    --color-warning-light:   rgba(229,169,60,0.12);
+    --color-danger:          #F07178;
+    --color-danger-light:    rgba(240,113,120,0.12);
+    --color-info:            #56B4E9;
+    --color-info-light:      rgba(86,180,233,0.12);
 
-    --color-sidebar-bg:      #0C0C0E;
-    --color-sidebar-border:  rgba(255,255,255,0.06);
-    --color-sidebar-text:    #A1A1AA;
-    --color-sidebar-active:  #A78BFA;
-    --color-sidebar-active-bg: rgba(139,92,246,0.12);
+    --color-sidebar-bg:      #0D0E10;
+    --color-sidebar-border:  rgba(244,244,245,0.07);
+    --color-sidebar-text:    #A9AEB8;
+    --color-sidebar-active:  #F4F4F5;
+    --color-sidebar-active-bg: rgba(244,244,245,0.07);
 
-    --shadow-sm:   0 1px 3px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.04);
-    --shadow-md:   0 4px 16px rgba(0,0,0,0.45);
-    --shadow-lg:   0 8px 32px rgba(0,0,0,0.55);
-    --shadow-card: 0 2px 8px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05);
+    --shadow-sm:   0 1px 2px rgba(0,0,0,0.28);
+    --shadow-md:   0 6px 18px rgba(0,0,0,0.36);
+    --shadow-lg:   0 14px 36px rgba(0,0,0,0.44);
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.24);
   }
 
   * { box-sizing: border-box; }
@@ -137,12 +135,20 @@
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     background-color: var(--color-bg);
     color: var(--color-text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color var(--transition), color var(--transition);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* Scrollbar styling */
@@ -162,20 +168,10 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
-  /* ── Gradient Text Utilities — brand violet → indigo ── */
-  .text-gradient-dark {
-    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-  }
+  /* ── Flat text utilities (legacy class names mapped to clean solid ink) ── */
+  .text-gradient-dark,
   .text-gradient-light {
-    background: linear-gradient(135deg, #7C3AED 0%, #6366F1 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
+    color: var(--color-text-primary);
   }
 }
 
@@ -290,18 +286,18 @@
 
   /* ── Typography ── */
   .page-title {
-    @apply text-2xl font-bold tracking-tight;
+    @apply text-2xl font-semibold tracking-tight;
     color: var(--color-text-primary);
   }
 
   .section-title {
-    @apply text-base font-semibold tracking-tight;
+    @apply text-base font-medium tracking-tight;
     color: var(--color-text-primary);
   }
 
   .label {
-    @apply block text-xs font-semibold uppercase tracking-wider mb-2;
-    color: var(--color-text-muted);
+    @apply block text-xs font-medium mb-1.5;
+    color: var(--color-text-secondary);
   }
 
   .error-text {
@@ -311,52 +307,37 @@
 
   /* ── Stat number ── */
   .stat-value {
-    @apply text-3xl font-bold tracking-tight;
+    @apply text-3xl font-medium tracking-tight;
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
   }
 
   /* ── Skeleton loader ── */
   .skeleton {
-    background: linear-gradient(
-      90deg,
-      var(--color-border) 25%,
-      var(--color-surface-2) 50%,
-      var(--color-border) 75%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 2s infinite;
+    background: var(--color-surface-2);
     border-radius: 8px;
   }
 
-  /* ── Gradient text — brand violet → indigo ── */
-  .gradient-text {
-    background: linear-gradient(135deg, var(--color-primary) 0%, #6366F1 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+  /* ── Legacy gradient-text mapped to solid ink ── */
+  .gradient-text,
   .dark .gradient-text {
-    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--color-primary);
   }
 
-  /* ── Status badge base ── */
+  /* ── Status tag base (quiet rounded-md, not pill spam) ── */
   .badge {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full
-           text-xs font-semibold;
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md
+           text-xs font-medium;
   }
 
-  /* ── Premium gradient button — brand violet → indigo ── */
+  /* ── Solid primary CTA (legacy btn-premium mapped off purple gradient) ── */
   .btn-premium {
-    @apply btn-md text-white font-semibold;
-    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
-    box-shadow: 0 4px 16px rgba(139,92,246,0.25);
+    @apply btn-md font-medium;
+    background: var(--color-text-primary);
+    color: var(--color-bg);
   }
   .btn-premium:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 24px rgba(139,92,246,0.35);
+    opacity: 0.9;
   }
 
   /* ── Nav item ── */
@@ -460,6 +441,25 @@
 
 .marquee-content:hover {
   animation-play-state: paused;
+}
+
+/* ── Lightweight scroll reveal (replaces GSAP ScrollTrigger on landing) ── */
+.gf-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gf-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gf-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ── CSS-3D background shapes (product page) ── */

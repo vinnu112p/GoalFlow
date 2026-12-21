@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, HelpCircle, Lightbulb, MessageSquare } from 'lucide-react';
+import { HelpCircle, Lightbulb, Loader2 } from 'lucide-react';
 import { aiService } from '../../services/ai.service';
 import toast from 'react-hot-toast';
 
@@ -47,30 +47,39 @@ export const BlockerResolutionWidget = ({ goalTitle, blockerReason }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="flex items-center gap-2 text-xs text-gray-400 animate-pulse py-1 pl-8.5"
+            className="flex items-center gap-2 text-xs py-1 pl-8"
+            style={{ color: 'var(--color-text-muted)' }}
           >
-            <Sparkles size={11} className="text-violet-400 animate-spin" />
-            Analyzing blocker and generating ideas...
+            <Loader2 size={13} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
+            Drafting resolution steps...
           </motion.div>
         ) : suggestions ? (
           <motion.div
             key="suggestions"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            className="pl-8.5 space-y-2 pt-1.5 border-t border-rose-500/5"
+            className="pl-8 space-y-2 pt-2"
+            style={{ borderTop: '1px solid var(--color-border)' }}
           >
-            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider flex items-center gap-1">
-              <Lightbulb size={11} className="text-amber-500" />
-              AI Resolution Strategies
+            <span className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'var(--color-text-secondary)' }}>
+              <Lightbulb size={13} strokeWidth={1.5} style={{ color: 'var(--color-warning)' }} aria-hidden="true" />
+              Suggested resolution steps
             </span>
             <div className="space-y-2">
               {suggestions.map((item, idx) => (
-                <div key={idx} className="p-2 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-150 dark:border-gray-800/80">
-                  <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                <div
+                  key={idx}
+                  className="p-2.5 rounded-lg"
+                  style={{
+                    background: 'var(--color-surface-2)',
+                    border: '1px solid var(--color-border)',
+                  }}
+                >
+                  <p className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'var(--color-text-primary)' }}>
+                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--color-primary)' }} aria-hidden="true" />
                     {item.strategy}
                   </p>
-                  <p className="text-[11px] text-gray-600 dark:text-gray-450 mt-1 pl-3 leading-relaxed">
+                  <p className="text-xs mt-1 pl-3 leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
                     {item.action}
                   </p>
                 </div>
@@ -78,14 +87,19 @@ export const BlockerResolutionWidget = ({ goalTitle, blockerReason }) => {
             </div>
           </motion.div>
         ) : (
-          <div className="pl-8.5">
+          <div className="pl-8">
             <button
               type="button"
               onClick={fetchSuggestions}
-              className="text-[10.5px] px-2.5 py-1.5 rounded-lg border border-violet-500/20 text-violet-500 hover:bg-violet-500/10 active:scale-98 transition-all flex items-center gap-1 font-semibold"
+              className="text-xs px-3 py-1.5 rounded-lg transition-colors duration-150 flex items-center gap-1.5 font-medium"
+              style={{
+                background: 'var(--color-surface)',
+                border: '1px solid var(--color-border-strong)',
+                color: 'var(--color-text-primary)',
+              }}
             >
-              <Sparkles size={11} className="text-violet-500 animate-pulse" />
-              Suggest Resolution Strategies
+              <Lightbulb size={13} strokeWidth={1.5} style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
+              Suggest resolution steps
             </button>
           </div>
         )}

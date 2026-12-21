@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Target, ClipboardCheck, Compass, CheckCircle2, ChevronRight, Play } from 'lucide-react';
+import { Target, ClipboardCheck, Compass, CheckCircle2, ChevronRight, Play } from 'lucide-react';
 import { authService } from '../../services/auth.service';
 import useAuthStore from '../../store/authStore';
 import { Button } from '../ui/Button';
@@ -41,8 +41,8 @@ export const OnboardingFlow = () => {
           {
             title: 'Welcome to GoalFlow',
             description: `Hello ${user.name}! GoalFlow helps you guide, review, and support your team's objectives.`,
-            icon: Sparkles,
-            color: 'text-violet-500 bg-violet-500/10',
+            icon: Target,
+            color: 'text-[var(--color-primary)] bg-[var(--color-primary-light)]',
             content: (
               <div className="space-y-3">
                 <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
@@ -105,8 +105,8 @@ export const OnboardingFlow = () => {
           {
             title: 'Welcome to GoalFlow',
             description: `Hello ${user.name}! GoalFlow helps you control organization configurations and settings.`,
-            icon: Sparkles,
-            color: 'text-violet-500 bg-violet-500/10',
+            icon: Target,
+            color: 'text-[var(--color-primary)] bg-[var(--color-primary-light)]',
             content: (
               <div className="space-y-3">
                 <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
@@ -170,8 +170,8 @@ export const OnboardingFlow = () => {
           {
             title: 'Welcome to GoalFlow',
             description: `Hello ${user.name}! GoalFlow helps you set, track, and achieve your professional goals each cycle.`,
-            icon: Sparkles,
-            color: 'text-violet-500 bg-violet-500/10',
+            icon: Target,
+            color: 'text-[var(--color-primary)] bg-[var(--color-primary-light)]',
             content: (
               <div className="space-y-3">
                 <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">

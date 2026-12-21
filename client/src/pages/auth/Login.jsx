@@ -15,9 +15,9 @@ const ROLE_HOME = {
 };
 
 const DEMO_CREDS = [
-  { role: 'Admin',    email: 'admin@goalflow.com',    password: 'Admin@123',    icon: ShieldCheck, color: '#F59E0B' },
-  { role: 'Manager',  email: 'manager@goalflow.com',  password: 'Manager@123',  icon: Users,       color: '#8B5CF6' },
-  { role: 'Employee', email: 'employee@goalflow.com', password: 'Employee@123', icon: User,        color: '#06B6D4' },
+  { role: 'Admin',    email: 'admin@goalflow.com',    password: 'Admin@123',    icon: ShieldCheck },
+  { role: 'Manager',  email: 'manager@goalflow.com',  password: 'Manager@123',  icon: Users },
+  { role: 'Employee', email: 'employee@goalflow.com', password: 'Employee@123', icon: User },
 ];
 
 export default function Login() {
@@ -66,8 +66,9 @@ export default function Login() {
       {/* Form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="label">Email address</label>
+          <label htmlFor="login-email" className="label">Email address</label>
           <input
+            id="login-email"
             {...register('email', { required: 'Email is required' })}
             type="email"
             autoComplete="email"
@@ -78,9 +79,10 @@ export default function Login() {
         </div>
 
         <div>
-          <label className="label">Password</label>
+          <label htmlFor="login-password" className="label">Password</label>
           <div className="relative">
             <input
+              id="login-password"
               {...register('password', { required: 'Password is required' })}
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
@@ -90,11 +92,12 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
               className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg
                          flex items-center justify-center transition-colors duration-150"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+              {showPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
             </button>
           </div>
           {errors.password && <p className="error-text">{errors.password.message}</p>}
@@ -115,7 +118,7 @@ export default function Login() {
       <div className="mt-7 pt-6" style={{ borderTop: '1px solid var(--color-border)' }}>
         <p className="text-xs text-center mb-3 font-medium"
           style={{ color: 'var(--color-text-muted)' }}>
-          Demo workspace — pick a role to fill credentials
+          Demo accounts — select a role to fill credentials
         </p>
         <div className="grid grid-cols-3 gap-2">
           {DEMO_CREDS.map((c) => {
@@ -125,20 +128,15 @@ export default function Login() {
                 key={c.role}
                 type="button"
                 onClick={() => fillDemo(c)}
-                className="group flex flex-col items-center gap-1.5 text-xs py-3 px-2 rounded-xl font-semibold
-                           transition-colors duration-150 border"
+                className="flex flex-col items-center gap-1.5 text-xs py-3 px-2 rounded-lg font-medium
+                           transition-colors duration-150 hover:opacity-85"
                 style={{
                   background: 'var(--color-surface-2)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-secondary)',
+                  border: '1px solid var(--color-border)',
+                  color: 'var(--color-text-primary)',
                 }}
               >
-                <span
-                  className="w-7 h-7 rounded-lg flex items-center justify-center transition-transform duration-150 group-hover:scale-105"
-                  style={{ background: `${c.color}1a`, color: c.color }}
-                >
-                  <Icon size={14} />
-                </span>
+                <Icon size={16} strokeWidth={1.5} style={{ color: 'var(--color-text-secondary)' }} aria-hidden="true" />
                 {c.role}
               </button>
             );

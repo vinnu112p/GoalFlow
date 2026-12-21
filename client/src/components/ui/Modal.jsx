@@ -44,6 +44,9 @@ export const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
 
           {/* Modal */}
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
             className={`relative w-full ${sizes[size]} z-10 overflow-hidden`}
             style={{
               background: 'var(--color-surface)',
@@ -63,7 +66,9 @@ export const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
                 {title}
               </h2>
               <button
+                type="button"
                 onClick={onClose}
+                aria-label="Close modal"
                 className="w-8 h-8 rounded-lg flex items-center justify-center
                            transition-all duration-150 hover:scale-105"
                 style={{
@@ -72,7 +77,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
                   border: '1px solid var(--color-border)',
                 }}
               >
-                <X size={15} />
+                <X size={15} aria-hidden="true" />
               </button>
             </div>
 

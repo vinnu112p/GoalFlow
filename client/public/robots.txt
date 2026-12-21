@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /login
+Disallow: /employee/
+Disallow: /manager/
+Disallow: /admin/
+Disallow: /unauthorized
+
+Sitemap: https://goal-flows.vercel.app/sitemap.xml

@@ -2,18 +2,66 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GoalFlow — Goal Setting & Tracking Portal</title>
+    <title>GoalFlow — Real-Time OKR &amp; Goal Tracking Platform</title>
+    <meta
+      name="description"
+      content="GoalFlow is a real-time OKR and goal management platform with role-based workspaces for employees, managers, and admins, live Socket.io sync, AI SMART scoring, and analytics."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#1D4ED8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://goal-flows.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo-mark-512.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GoalFlow" />
+    <meta property="og:title" content="GoalFlow — Real-Time OKR &amp; Goal Tracking Platform" />
+    <meta
+      property="og:description"
+      content="Align teams in real time with role-based OKR workspaces, AI-powered SMART goal coaching, live Socket.io approvals, and velocity analytics."
+    />
+    <meta property="og:url" content="https://goal-flows.vercel.app/" />
+    <meta property="og:image" content="https://goal-flows.vercel.app/logo-mark-512.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="GoalFlow — Real-Time OKR &amp; Goal Tracking Platform" />
+    <meta
+      name="twitter:description"
+      content="Align teams in real time with role-based OKR workspaces, AI-powered SMART goal coaching, live Socket.io approvals, and velocity analytics."
+    />
+    <meta name="twitter:image" content="https://goal-flows.vercel.app/logo-mark-512.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "GoalFlow",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://goal-flows.vercel.app/",
+        "description": "Real-time OKR and goal tracking platform with role-based workspaces, Socket.io live sync, AI SMART goal scoring, and audit logs.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>GoalFlow requires JavaScript to run. Please enable JavaScript in your browser.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,83 +1,115 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
-import RoleRedirect from './RoleRedirect';
-import { AppLayout } from '../components/layout/AppLayout';
+import ProductPage from '../pages/shared/ProductPage';
+import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+
+const RouteFallback = () => (
+  <div
+    className="min-h-screen flex items-center justify-center"
+    style={{ background: 'var(--color-bg)' }}
+  >
+    <LoadingSpinner size="lg" />
+  </div>
+);
+
+const withSuspense = (Component) => (
+  <Suspense fallback={<RouteFallback />}>
+    <Component />
+  </Suspense>
+);
+
+// Layout (lazy so landing page skips Sidebar, Header, avatars, and Socket.io)
+const AppLayout = lazy(() =>
+  import('../components/layout/AppLayout').then((m) => ({ default: m.AppLayout }))
+);
 
 // Auth
-import Login from '../pages/auth/Login';
+const Login = lazy(() => import('../pages/auth/Login'));
 
 // Employee
-import EmployeeDashboard from '../pages/employee/EmployeeDashboard';
-import MyGoals from '../pages/employee/MyGoals';
-import CreateGoal from '../pages/employee/CreateGoal';
-import QuarterlyUpdate from '../pages/employee/QuarterlyUpdate';
-import TemplateLibrary from '../pages/employee/TemplateLibrary';
+const EmployeeDashboard = lazy(() => import('../pages/employee/EmployeeDashboard'));
+const MyGoals = lazy(() => import('../pages/employee/MyGoals'));
+const CreateGoal = lazy(() => import('../pages/employee/CreateGoal'));
+const QuarterlyUpdate = lazy(() => import('../pages/employee/QuarterlyUpdate'));
+const TemplateLibrary = lazy(() => import('../pages/employee/TemplateLibrary'));
 
 // Manager
-import ManagerDashboard from '../pages/manager/ManagerDashboard';
-import TeamGoals from '../pages/manager/TeamGoals';
-import ApprovalQueue from '../pages/manager/ApprovalQueue';
-import CheckInModule from '../pages/manager/CheckInModule';
-import TriageMode from '../pages/manager/TriageMode';
+const ManagerDashboard = lazy(() => import('../pages/manager/ManagerDashboard'));
+const TeamGoals = lazy(() => import('../pages/manager/TeamGoals'));
+const ApprovalQueue = lazy(() => import('../pages/manager/ApprovalQueue'));
+const CheckInModule = lazy(() => import('../pages/manager/CheckInModule'));
+const TriageMode = lazy(() => import('../pages/manager/TriageMode'));
 
 // Admin
-import AdminDashboard from '../pages/admin/AdminDashboard';
-import CycleConfig from '../pages/admin/CycleConfig';
-import OrgManagement from '../pages/admin/OrgManagement';
-import AuditLogs from '../pages/admin/AuditLogs';
-import Reports from '../pages/admin/Reports';
-import SharedGoalPush from '../pages/admin/SharedGoalPush';
-import GoalUnlocker from '../pages/admin/GoalUnlocker';
+const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'));
+const CycleConfig = lazy(() => import('../pages/admin/CycleConfig'));
+const OrgManagement = lazy(() => import('../pages/admin/OrgManagement'));
+const AuditLogs = lazy(() => import('../pages/admin/AuditLogs'));
+const Reports = lazy(() => import('../pages/admin/Reports'));
+const SharedGoalPush = lazy(() => import('../pages/admin/SharedGoalPush'));
+const GoalUnlocker = lazy(() => import('../pages/admin/GoalUnlocker'));
 
 // Shared
-import NotFound from '../pages/shared/NotFound';
-import Unauthorized from '../pages/shared/Unauthorized';
-import ProductPage from '../pages/shared/ProductPage';
+const NotFound = lazy(() => import('../pages/shared/NotFound'));
+const Unauthorized = lazy(() => import('../pages/shared/Unauthorized'));
 
 const router = createBrowserRouter([
   { path: '/', element: <ProductPage /> },
-  { path: '/login', element: <Login /> },
-  { path: '/unauthorized', element: <Unauthorized /> },
+  { path: '/login', element: withSuspense(Login) },
+  { path: '/unauthorized', element: withSuspense(Unauthorized) },
 
   // Employee routes
   {
-    element: <ProtectedRoute allowedRoles={['employee']}><AppLayout /></ProtectedRoute>,
+    element: (
+      <ProtectedRoute allowedRoles={['employee']}>
+        {withSuspense(AppLayout)}
+      </ProtectedRoute>
+    ),
     children: [
-      { path: '/employee/dashboard', element: <EmployeeDashboard /> },
-      { path: '/employee/goals', element: <MyGoals /> },
-      { path: '/employee/goals/create', element: <CreateGoal /> },
-      { path: '/employee/quarterly-update', element: <QuarterlyUpdate /> },
-      { path: '/employee/templates', element: <TemplateLibrary /> },
-    ]
+      { path: '/employee/dashboard', element: withSuspense(EmployeeDashboard) },
+      { path: '/employee/goals', element: withSuspense(MyGoals) },
+      { path: '/employee/goals/create', element: withSuspense(CreateGoal) },
+      { path: '/employee/quarterly-update', element: withSuspense(QuarterlyUpdate) },
+      { path: '/employee/templates', element: withSuspense(TemplateLibrary) },
+    ],
   },
 
   // Manager routes
   {
-    element: <ProtectedRoute allowedRoles={['manager']}><AppLayout /></ProtectedRoute>,
+    element: (
+      <ProtectedRoute allowedRoles={['manager']}>
+        {withSuspense(AppLayout)}
+      </ProtectedRoute>
+    ),
     children: [
-      { path: '/manager/dashboard', element: <ManagerDashboard /> },
-      { path: '/manager/team-goals', element: <TeamGoals /> },
-      { path: '/manager/approvals', element: <ApprovalQueue /> },
-      { path: '/manager/checkins', element: <CheckInModule /> },
-      { path: '/manager/triage', element: <TriageMode /> },
-    ]
+      { path: '/manager/dashboard', element: withSuspense(ManagerDashboard) },
+      { path: '/manager/team-goals', element: withSuspense(TeamGoals) },
+      { path: '/manager/approvals', element: withSuspense(ApprovalQueue) },
+      { path: '/manager/checkins', element: withSuspense(CheckInModule) },
+      { path: '/manager/triage', element: withSuspense(TriageMode) },
+    ],
   },
 
   // Admin routes
   {
-    element: <ProtectedRoute allowedRoles={['admin']}><AppLayout /></ProtectedRoute>,
+    element: (
+      <ProtectedRoute allowedRoles={['admin']}>
+        {withSuspense(AppLayout)}
+      </ProtectedRoute>
+    ),
     children: [
-      { path: '/admin/dashboard', element: <AdminDashboard /> },
-      { path: '/admin/cycles', element: <CycleConfig /> },
-      { path: '/admin/users', element: <OrgManagement /> },
-      { path: '/admin/audit', element: <AuditLogs /> },
-      { path: '/admin/reports', element: <Reports /> },
-      { path: '/admin/shared-goals', element: <SharedGoalPush /> },
-      { path: '/admin/unlock', element: <GoalUnlocker /> },
-    ]
+      { path: '/admin/dashboard', element: withSuspense(AdminDashboard) },
+      { path: '/admin/cycles', element: withSuspense(CycleConfig) },
+      { path: '/admin/users', element: withSuspense(OrgManagement) },
+      { path: '/admin/audit', element: withSuspense(AuditLogs) },
+      { path: '/admin/reports', element: withSuspense(Reports) },
+      { path: '/admin/shared-goals', element: withSuspense(SharedGoalPush) },
+      { path: '/admin/unlock', element: withSuspense(GoalUnlocker) },
+    ],
   },
 
-  { path: '*', element: <NotFound /> },
+  { path: '*', element: withSuspense(NotFound) },
 ]);
 
 export default router;

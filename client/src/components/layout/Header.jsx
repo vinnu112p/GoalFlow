@@ -30,11 +30,11 @@ const BREADCRUMBS = {
 };
 
 const WINDOW_COLORS = {
-  goal_setting: { bg: 'rgba(139,92,246,0.10)', dot: '#8B5CF6', text: '#8B5CF6' },
-  Q1: { bg: 'rgba(16,185,129,0.10)',  dot: '#10B981', text: '#10B981' },
-  Q2: { bg: 'rgba(6,182,212,0.10)',   dot: '#06B6D4', text: '#06B6D4' },
-  Q3: { bg: 'rgba(99,102,241,0.10)',  dot: '#6366F1', text: '#6366F1' },
-  Q4: { bg: 'rgba(245,158,11,0.10)',  dot: '#F59E0B', text: '#F59E0B' },
+  goal_setting: { bg: 'var(--color-primary-light)', dot: 'var(--color-primary)', text: 'var(--color-primary)' },
+  Q1: { bg: 'var(--color-success-light)', dot: 'var(--color-success)', text: 'var(--color-success)' },
+  Q2: { bg: 'var(--color-info-light)',    dot: 'var(--color-info)',    text: 'var(--color-info)' },
+  Q3: { bg: 'var(--color-primary-light)', dot: 'var(--color-primary)', text: 'var(--color-primary)' },
+  Q4: { bg: 'var(--color-warning-light)', dot: 'var(--color-warning)', text: 'var(--color-warning)' },
 };
 
 const PRESET_AVATARS = [
@@ -224,18 +224,19 @@ export const Header = () => {
 
       {/* Right side */}
       <div className="flex items-center gap-2">
-        {/* Active window badge */}
+        {/* Active window indicator */}
         {activeWindow && windowColor && (
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium"
             style={{ background: windowColor.bg, color: windowColor.text }}>
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse-slow"
-              style={{ background: windowColor.dot }} />
+            <span className="w-1.5 h-1.5 rounded-full"
+              style={{ background: windowColor.dot }} aria-hidden="true" />
             {windowLabel}
           </div>
         )}
 
         {/* Dark mode toggle */}
         <button
+          type="button"
           onClick={toggleDarkMode}
           className="w-9 h-9 rounded-lg flex items-center justify-center
                      transition-colors duration-200"
@@ -244,20 +245,23 @@ export const Header = () => {
             color: 'var(--color-text-secondary)',
             border: '1px solid var(--color-border)',
           }}
+          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
           title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
         >
           {darkMode
-            ? <Sun size={15} />
-            : <Moon size={15} />}
+            ? <Sun size={15} aria-hidden="true" />
+            : <Moon size={15} aria-hidden="true" />}
         </button>
 
         {/* Notification Center */}
         <NotificationCenter />
 
         {/* User avatar */}
-        <div
+        <button
+          type="button"
           onClick={openProfileModal}
           className="flex items-center gap-2.5 ml-1 cursor-pointer hover:opacity-90 active:scale-95 transition-all p-1 rounded-xl hover:bg-gray-50/50 dark:hover:bg-white/[0.03]"
+          aria-label="Open profile settings"
           title="View profile settings"
         >
           {user?.profilePicture ? (
@@ -267,9 +271,11 @@ export const Header = () => {
               className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-100 dark:border-gray-800 shadow-sm"
             />
           ) : (
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-sm"
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0"
               style={{
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+                background: 'var(--color-surface-2)',
+                color: 'var(--color-text-primary)',
+                border: '1px solid var(--color-border-strong)',
               }}>
               {user?.name?.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
             </div>
@@ -284,7 +290,7 @@ export const Header = () => {
               {user?.role}
             </p>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Profile settings modal */}

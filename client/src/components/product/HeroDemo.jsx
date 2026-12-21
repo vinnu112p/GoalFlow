@@ -1,697 +1,563 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import {
-  MousePointer2, Send, Check, CheckCircle2, Sparkles, TrendingUp, Zap, ShieldCheck
-} from 'lucide-react';
+import { Pause, Play, Check, ArrowUpRight } from 'lucide-react';
+import { LogoMark } from '../ui/Logo';
 
 /**
- * Auto-playing "product tour" animation for the hero section.
- * Cycles through the real GoalFlow workflow like a scripted demo video:
- *   01 Create  → employee types a raw goal
- *   02 Enhance → AI rewrites it into a SMART goal, score jumps to 94
- *   03 Submit  → cursor clicks Submit, sheet goes to the manager
- *   04 Approve → manager approval queue, live approve click
- *   05 Track   → admin console: KPIs, chart draw, audit notification
- * Falls back to a static final scene when the user prefers reduced motion.
+ * Rounded cinema-style interactive product reel for the GoalFlow hero.
+ * Four crisp chapters crossfade smoothly inside a quiet architectural frame:
+ *   01 Draft    — Goal sheet composer with live SMART criteria checks
+ *   02 Review   — Manager approval queue with clear status tags
+ *   03 Check in — Quarterly update with progress vs. elapsed pace
+ *   04 Track    — Admin console snapshot with trend curve and audit trail
  */
 
-const SCENES = [
-  { id: 'create', step: 'Create', caption: 'Employee drafts a goal', duration: 3200 },
-  { id: 'enhance', step: 'AI Boost', caption: 'AI auto-enhances the goal', duration: 3600 },
-  { id: 'submit', step: 'Submit', caption: 'Submitted for approval', duration: 2800 },
-  { id: 'approve', step: 'Approve', caption: 'Manager approves — live', duration: 3200 },
-  { id: 'track', step: 'Track', caption: 'Admin tracks & audits', duration: 4000 },
+const CHAPTERS = [
+  { id: 'draft', label: 'Draft', context: 'Employee · Goal sheet', duration: 4200 },
+  { id: 'review', label: 'Review', context: 'Manager · Approval queue', duration: 4200 },
+  { id: 'checkin', label: 'Check in', context: 'Employee · Q3 update', duration: 4200 },
+  { id: 'track', label: 'Track', context: 'Admin · Org console', duration: 4600 },
 ];
 
-const RAW_GOAL = 'I want to make our API faster.';
-const ENHANCED_GOAL = 'Increase API throughput by 40% before the end of Q3.';
+const EASE = [0.22, 1, 0.36, 1];
 
-/* Shared scene transition — a quick camera-zoom cut between shots */
-const sceneMotion = {
-  initial: { opacity: 0, scale: 1.05 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.97 },
-  transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+const frameMotion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -6 },
+  transition: { duration: 0.32, ease: EASE },
 };
 
-/* ─── Small building blocks ─────────────────────────────── */
+/* ─── Chapter 01: Draft ─────────────────────────────────── */
 
-function DemoCursor({ darkMode, from, to, delay, clickAt }) {
+function DraftFrame() {
+  const criteria = [
+    { label: 'Specific', ok: true, note: 'Names the checkout API endpoint' },
+    { label: 'Measurable', ok: true, note: 'p95 latency target set to 240 ms' },
+    { label: 'Time-bound', ok: true, note: 'Due before Q3 close on Sep 30' },
+  ];
+
   return (
-    <motion.div
-      className="absolute z-30 pointer-events-none"
-      initial={{ left: from.x, top: from.y, opacity: 0 }}
-      animate={{ left: to.x, top: to.y, opacity: 1 }}
-      transition={{
-        left: { delay, duration: 0.7, ease: 'easeInOut' },
-        top: { delay, duration: 0.7, ease: 'easeInOut' },
-        opacity: { delay: delay * 0.5, duration: 0.25 },
-      }}
-    >
-      <motion.span
-        className="absolute -left-2 -top-2 w-8 h-8 rounded-full border-2 border-violet-400"
-        initial={{ opacity: 0, scale: 0.4 }}
-        animate={{ opacity: [0, 0.9, 0], scale: [0.4, 1.5, 1.8] }}
-        transition={{ delay: clickAt, duration: 0.45, times: [0, 0.35, 1] }}
-      />
-      <MousePointer2
-        size={18}
-        className={`drop-shadow-lg ${darkMode ? 'text-zinc-100 fill-zinc-100' : 'text-zinc-800 fill-zinc-100'}`}
-      />
-    </motion.div>
-  );
-}
-
-function DemoToast({ darkMode, delay, icon: Icon, iconClass, title, body }) {
-  return (
-    <motion.div
-      className={`absolute bottom-3 right-3 z-20 flex items-start gap-2.5 p-3 rounded-xl border shadow-xl max-w-[230px] ${
-        darkMode
-          ? 'bg-[#16161a]/95 border-zinc-700/60 shadow-black/40'
-          : 'bg-white border-zinc-200 shadow-zinc-200/60'
-      }`}
-      initial={{ opacity: 0, y: 16, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 300, damping: 22 }}
-    >
-      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${iconClass}`}>
-        <Icon size={12} />
-      </div>
-      <div>
-        <p className={`text-[10px] font-bold leading-tight ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{title}</p>
-        <p className={`text-[9px] mt-0.5 leading-snug ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{body}</p>
-      </div>
-    </motion.div>
-  );
-}
-
-function Pill({ darkMode, children }) {
-  return (
-    <span className={`text-[9px] font-bold px-2 py-1 rounded-md border ${
-      darkMode ? 'bg-zinc-800/60 border-zinc-700/50 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-600'
-    }`}>
-      {children}
-    </span>
-  );
-}
-
-function Caret({ darkMode }) {
-  return (
-    <motion.span
-      className={`inline-block w-[2px] h-3 ml-0.5 align-middle ${darkMode ? 'bg-violet-400' : 'bg-violet-500'}`}
-      animate={{ opacity: [1, 0] }}
-      transition={{ duration: 0.5, repeat: Infinity, repeatType: 'reverse' }}
-    />
-  );
-}
-
-function GoalFormShell({ darkMode, badge, children }) {
-  return (
-    <div className={`h-full rounded-xl border p-4 flex flex-col ${
-      darkMode ? 'bg-black/25 border-zinc-800/50' : 'bg-white border-zinc-200/80'
-    }`}>
-      <div className="flex items-center justify-between">
-        <span className={`text-[11px] font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>New Goal · Q3 Cycle</span>
-        <span className="text-[9px] font-bold bg-violet-500/10 text-violet-400 px-2 py-0.5 rounded">{badge}</span>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-/* ─── Scene 01 — Create ─────────────────────────────────── */
-
-function CreateScene({ darkMode, typed, reduced }) {
-  return (
-    <motion.div className="absolute inset-0 p-4" {...sceneMotion}>
-      <GoalFormShell darkMode={darkMode} badge="Goal Sheet 1 of 8">
-        <div className="mt-3">
-          <span className={`text-[9px] font-bold uppercase tracking-wider ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-            Goal Objective
-          </span>
-          <div className={`mt-1.5 rounded-lg border px-3 py-2.5 min-h-[48px] ${
-            darkMode ? 'bg-zinc-900/70 border-zinc-700/60' : 'bg-zinc-50 border-zinc-300/70'
-          }`}>
-            <span className={`text-[11px] font-medium leading-snug ${darkMode ? 'text-zinc-100' : 'text-zinc-800'}`}>
-              {typed}
-              {!reduced && <Caret darkMode={darkMode} />}
+    <motion.div className="grid md:grid-cols-[1.35fr_1fr] gap-4 h-full" {...frameMotion}>
+      <div
+        className="rounded-2xl p-5 sm:p-6 flex flex-col justify-between"
+        style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              Goal 02 of 06 · Weightage 25%
             </span>
-          </div>
-        </div>
-
-        <div className="flex gap-2 mt-3">
-          <Pill darkMode={darkMode}>Weightage · 30%</Pill>
-          <Pill darkMode={darkMode}>UoM · req/s</Pill>
-        </div>
-
-        <div className="mt-auto pt-3">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className={`text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-              <Sparkles size={10} className="text-violet-400" /> Live SMART Score
-            </span>
-            <motion.span
-              className="text-[9px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400"
-              initial={reduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: reduced ? 0 : 1.1, duration: 0.3 }}
-            >
-              34 · Too vague
-            </motion.span>
-          </div>
-          <div className={`w-full h-1.5 rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
-            <motion.div
-              className="h-full rounded-full bg-amber-400"
-              initial={reduced ? false : { width: '0%' }}
-              animate={{ width: '34%' }}
-              transition={{ delay: reduced ? 0 : 1.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </div>
-          <motion.p
-            className={`text-[9px] mt-2 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: reduced ? 0 : 1.7, duration: 0.35 }}
-          >
-            Tip: add a metric and a deadline — or let AI do it for you
-          </motion.p>
-        </div>
-      </GoalFormShell>
-    </motion.div>
-  );
-}
-
-/* ─── Scene 02 — AI Enhance ─────────────────────────────── */
-
-function EnhanceScene({ darkMode, typedAI, reduced }) {
-  const enhancing = typedAI.length > 0;
-  return (
-    <motion.div className="absolute inset-0 p-4" {...sceneMotion}>
-      <GoalFormShell darkMode={darkMode} badge="AI Assist">
-        <div className="mt-3">
-          <span className={`text-[9px] font-bold uppercase tracking-wider ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-            Goal Objective
-          </span>
-          <motion.div
-            className={`mt-1.5 rounded-lg border px-3 py-2.5 min-h-[48px] ${
-              darkMode ? 'bg-zinc-900/70 border-violet-500/40' : 'bg-zinc-50 border-violet-400/50'
-            }`}
-            animate={reduced ? {} : { boxShadow: ['0 0 0px rgba(139,92,246,0)', '0 0 18px rgba(139,92,246,0.25)', '0 0 0px rgba(139,92,246,0)'] }}
-            transition={{ delay: 1.0, duration: 1.6 }}
-          >
-            <span className={`text-[11px] font-medium leading-snug ${
-              enhancing || reduced
-                ? (darkMode ? 'text-zinc-100' : 'text-zinc-800')
-                : (darkMode ? 'text-zinc-500' : 'text-zinc-400')
-            }`}>
-              {reduced ? ENHANCED_GOAL : (enhancing ? typedAI : RAW_GOAL)}
-              {!reduced && enhancing && <Caret darkMode={darkMode} />}
-            </span>
-          </motion.div>
-        </div>
-
-        {/* Enhance button */}
-        <div className="flex justify-end mt-3">
-          <motion.span
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[10px] font-bold text-white bg-gradient-to-r from-violet-500 to-indigo-500 shadow-lg shadow-violet-500/25"
-            animate={reduced ? {} : { scale: [1, 0.92, 1] }}
-            transition={{ delay: 1.0, duration: 0.28, times: [0, 0.5, 1] }}
-          >
-            <Sparkles size={11} /> Enhance with AI
-          </motion.span>
-        </div>
-
-        <div className="mt-auto pt-3">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className={`text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-              <Sparkles size={10} className="text-violet-400" /> Live SMART Score
-            </span>
-            <div className="relative h-[18px] w-[104px]">
-              <motion.span
-                className="absolute right-0 text-[9px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 whitespace-nowrap"
-                initial={reduced ? false : { opacity: 1 }}
-                animate={{ opacity: 0 }}
-                transition={{ delay: reduced ? 0 : 2.15, duration: 0.25 }}
-              >
-                34 · Too vague
-              </motion.span>
-              <motion.span
-                className="absolute right-0 text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 whitespace-nowrap"
-                initial={reduced ? false : { opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: reduced ? 0 : 2.2, duration: 0.3 }}
-              >
-                94 · Excellent
-              </motion.span>
-            </div>
-          </div>
-          <div className={`w-full h-1.5 rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
-            <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-400"
-              initial={reduced ? false : { width: '34%' }}
-              animate={{ width: '94%' }}
-              transition={{ delay: reduced ? 0 : 2.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </div>
-          <motion.p
-            className={`text-[9px] mt-2 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: reduced ? 0 : 2.6, duration: 0.35 }}
-          >
-            <Check size={10} className="inline -mt-px mr-1 text-emerald-400" />
-            Specific, measurable and time-bound — ready to submit
-          </motion.p>
-        </div>
-      </GoalFormShell>
-
-      {!reduced && (
-        <DemoCursor
-          darkMode={darkMode}
-          from={{ x: '30%', y: '26%' }}
-          to={{ x: '74%', y: '43%' }}
-          delay={0.25}
-          clickAt={1.0}
-        />
-      )}
-    </motion.div>
-  );
-}
-
-/* ─── Scene 03 — Submit ─────────────────────────────────── */
-
-function SubmitScene({ darkMode }) {
-  return (
-    <motion.div className="absolute inset-0 p-4" {...sceneMotion}>
-      <div className={`h-full rounded-xl border p-4 flex flex-col ${
-        darkMode ? 'bg-black/25 border-zinc-800/50' : 'bg-white border-zinc-200/80'
-      }`}>
-        <div className="flex items-center justify-between">
-          <span className={`text-[11px] font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>My Goal Sheet · Q3</span>
-          <div className="relative h-[18px] w-[80px]">
-            <motion.span
-              className={`absolute right-0 text-[9px] font-bold px-2 py-0.5 rounded whitespace-nowrap ${
-                darkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500'
-              }`}
-              initial={{ opacity: 1 }}
-              animate={{ opacity: 0 }}
-              transition={{ delay: 1.2, duration: 0.25 }}
+            <span
+              className="text-xs font-medium px-2 py-0.5 rounded-md"
+              style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-secondary)' }}
             >
               Draft
-            </motion.span>
-            <motion.span
-              className="absolute right-0 text-[9px] font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 whitespace-nowrap"
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.25, duration: 0.3 }}
+            </span>
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Objective</p>
+            <p
+              className="text-base sm:text-lg font-medium leading-snug"
+              style={{ color: 'var(--color-text-primary)' }}
             >
-              Submitted
-            </motion.span>
+              Reduce checkout API p95 latency from 410 ms to 240 ms before the end of Q3
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 pt-2">
+            {[
+              { k: 'Metric', v: 'Latency' },
+              { k: 'Baseline', v: '410 ms' },
+              { k: 'Target', v: '240 ms' },
+            ].map((item) => (
+              <div
+                key={item.k}
+                className="rounded-xl p-3"
+                style={{ background: 'var(--color-surface-2)' }}
+              >
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{item.k}</p>
+                <p
+                  className="text-sm font-medium mt-1"
+                  style={{ color: 'var(--color-text-primary)', fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {item.v}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Goal card */}
-        <div className={`mt-3 rounded-lg border p-3 ${
-          darkMode ? 'bg-zinc-900/50 border-zinc-800/60' : 'bg-zinc-50 border-zinc-200'
-        }`}>
-          <p className={`text-[11px] font-semibold leading-snug ${darkMode ? 'text-zinc-100' : 'text-zinc-800'}`}>
-            {ENHANCED_GOAL}
-          </p>
-          <div className="flex items-center gap-2 mt-2.5">
-            <Pill darkMode={darkMode}>Weightage · 30%</Pill>
-            <Pill darkMode={darkMode}>SMART · 94</Pill>
-          </div>
-          <div className="flex items-center gap-3 mt-3">
-            <div className={`flex-1 h-1.5 rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
-              <div className="h-full w-[2%] rounded-full bg-gradient-to-r from-violet-500 to-indigo-400" />
-            </div>
-            <span className={`text-[9px] font-bold ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>0%</span>
-          </div>
-        </div>
-
-        {/* Submit button */}
-        <div className="mt-auto flex justify-end">
-          <motion.span
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-bold text-white bg-gradient-to-r from-violet-500 to-indigo-500 shadow-lg shadow-violet-500/25"
-            animate={{ scale: [1, 0.92, 1] }}
-            transition={{ delay: 1.0, duration: 0.28, times: [0, 0.5, 1] }}
-          >
-            <Send size={11} /> Submit for Approval
-          </motion.span>
+        <div
+          className="mt-5 pt-4 flex items-center justify-between text-xs"
+          style={{ borderTop: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}
+        >
+          <span>Owner: Ananya Rao</span>
+          <span>Cycle weightage total: 100%</span>
         </div>
       </div>
 
-      <DemoCursor
-        darkMode={darkMode}
-        from={{ x: '38%', y: '30%' }}
-        to={{ x: '74%', y: '76%' }}
-        delay={0.25}
-        clickAt={1.0}
-      />
-      <DemoToast
-        darkMode={darkMode}
-        delay={1.5}
-        icon={Send}
-        iconClass="bg-violet-500/15 text-violet-400"
-        title="Goal sheet submitted"
-        body="Sent to Sarah (Manager) · just now"
-      />
+      <div
+        className="rounded-2xl p-5 sm:p-6 flex flex-col justify-between"
+        style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
+      >
+        <div className="space-y-4">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+              SMART check
+            </span>
+            <span
+              className="text-2xl font-medium"
+              style={{ color: 'var(--color-primary)', fontVariantNumeric: 'tabular-nums' }}
+            >
+              92<span className="text-xs font-normal" style={{ color: 'var(--color-text-muted)' }}>/100</span>
+            </span>
+          </div>
+
+          <div
+            className="h-1.5 rounded-full overflow-hidden"
+            style={{ background: 'var(--color-surface-2)' }}
+          >
+            <div
+              className="h-full rounded-full"
+              style={{ width: '92%', background: 'var(--color-primary)' }}
+            />
+          </div>
+
+          <ul className="space-y-3 pt-1">
+            {criteria.map((c) => (
+              <li key={c.label} className="flex items-start gap-2.5">
+                <span
+                  className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5"
+                  style={{ background: 'var(--color-success-light)', color: 'var(--color-success)' }}
+                >
+                  <Check size={12} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-medium" style={{ color: 'var(--color-text-primary)' }}>{c.label}</p>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{c.note}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="text-xs mt-4 pt-3" style={{ borderTop: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
+          Ready to submit for manager review
+        </p>
+      </div>
     </motion.div>
   );
 }
 
-/* ─── Scene 04 — Approve ────────────────────────────────── */
+/* ─── Chapter 02: Review ────────────────────────────────── */
 
-const QUEUE_ROWS = [
-  { name: 'Alex R.', goal: 'Refactor auth middleware pipeline', ours: false },
-  { name: 'Priya N.', goal: 'Increase API throughput by 40%', ours: true },
-  { name: 'Wei L.', goal: 'Ship the mobile dashboard beta', ours: false },
-];
+function ReviewFrame() {
+  const queue = [
+    {
+      owner: 'Ananya Rao',
+      goal: 'Reduce checkout API p95 latency to 240 ms',
+      weight: '25%',
+      status: 'Approved',
+      tone: 'success',
+    },
+    {
+      owner: 'Marcus Chen',
+      goal: 'Raise onboarding completion from 64% to 78%',
+      weight: '30%',
+      status: 'Pending',
+      tone: 'warning',
+    },
+    {
+      owner: 'Elena Park',
+      goal: 'Complete SOC 2 access-review automation',
+      weight: '20%',
+      status: 'Blocked',
+      tone: 'danger',
+    },
+  ];
 
-function ApproveScene({ darkMode }) {
+  const toneStyle = (tone) => ({
+    background: `var(--color-${tone}-light)`,
+    color: `var(--color-${tone})`,
+  });
+
   return (
-    <motion.div className="absolute inset-0 p-4" {...sceneMotion}>
-      <div className={`h-full rounded-xl border p-4 flex flex-col ${
-        darkMode ? 'bg-black/25 border-zinc-800/50' : 'bg-white border-zinc-200/80'
-      }`}>
-        <div className="flex items-center justify-between">
-          <span className={`text-[11px] font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>Approval Queue</span>
-          <span className="text-[9px] font-bold bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded">Manager View · 3 Pending</span>
+    <motion.div
+      className="rounded-2xl p-5 sm:p-6 h-full flex flex-col justify-between"
+      style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
+      {...frameMotion}
+    >
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4" style={{ borderBottom: '1px solid var(--color-border)' }}>
+          <div>
+            <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
+              Approval queue
+            </p>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+              Engineering · Q3 2026 cycle
+            </p>
+          </div>
+          <span
+            className="text-xs font-medium px-2.5 py-1 rounded-md"
+            style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-secondary)', fontVariantNumeric: 'tabular-nums' }}
+          >
+            3 items · 1 pending
+          </span>
         </div>
 
-        <div className="mt-3 space-y-2">
-          {QUEUE_ROWS.map((row) => (
+        <div>
+          {queue.map((row, idx) => (
             <div
-              key={row.name}
-              className={`relative rounded-lg border px-3 py-2.5 flex items-center justify-between gap-3 overflow-hidden ${
-                row.ours
-                  ? (darkMode ? 'border-violet-500/40 bg-violet-500/5' : 'border-violet-400/50 bg-violet-50/60')
-                  : (darkMode ? 'border-zinc-800/60 bg-zinc-900/40' : 'border-zinc-200 bg-zinc-50')
-              }`}
+              key={row.owner}
+              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              style={idx > 0 ? { borderTop: '1px solid var(--color-border)' } : undefined}
             >
-              {row.ours && (
-                <motion.div
-                  className="absolute inset-0 bg-emerald-500/10"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1.3, duration: 0.35 }}
-                />
-              )}
-              <div className="relative min-w-0">
-                <p className={`text-[10px] font-bold truncate ${darkMode ? 'text-zinc-100' : 'text-zinc-800'}`}>{row.goal}</p>
-                <p className={`text-[9px] mt-0.5 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{row.name} · Employee</p>
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>
+                  {row.goal}
+                </p>
+                <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                  {row.owner} · Weightage {row.weight}
+                </p>
               </div>
-              <div className="relative flex items-center gap-2 shrink-0">
-                {row.ours ? (
-                  <>
-                    <div className="relative h-[18px] w-[74px]">
-                      <motion.span
-                        className="absolute right-0 text-[9px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 whitespace-nowrap"
-                        initial={{ opacity: 1 }}
-                        animate={{ opacity: 0 }}
-                        transition={{ delay: 1.3, duration: 0.2 }}
-                      >
-                        Pending
-                      </motion.span>
-                      <motion.span
-                        className="absolute right-0 text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 whitespace-nowrap inline-flex items-center gap-0.5"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 1.35, duration: 0.3 }}
-                      >
-                        <CheckCircle2 size={9} /> Approved
-                      </motion.span>
-                    </div>
-                    <span className="text-[9px] font-bold px-2.5 py-1 rounded-md bg-emerald-500 text-white shadow-md shadow-emerald-500/30">
-                      Approve
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400">Pending</span>
-                )}
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="text-xs font-medium px-2 py-1 rounded-md" style={toneStyle(row.tone)}>
+                  {row.status}
+                </span>
               </div>
             </div>
           ))}
         </div>
+      </div>
 
-        <p className={`mt-auto text-[9px] ${darkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
-          One-click triage · comments optional · syncs over WebSocket
+      <div
+        className="pt-4 mt-2 flex items-center justify-between text-xs"
+        style={{ borderTop: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}
+      >
+        <span>Decisions sync to employee sheets via Socket.io</span>
+        <span className="hidden sm:inline">Audit trail recorded</span>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ─── Chapter 03: Check in ──────────────────────────────── */
+
+function CheckInFrame() {
+  const milestones = [
+    { q: 'Q1', actual: 100, status: 'Closed' },
+    { q: 'Q2', actual: 84, status: 'Closed' },
+    { q: 'Q3', actual: 68, status: 'Open now', active: true },
+    { q: 'Q4', actual: 0, status: 'Upcoming' },
+  ];
+
+  return (
+    <motion.div className="grid md:grid-cols-[1.25fr_1fr] gap-4 h-full" {...frameMotion}>
+      <div
+        className="rounded-2xl p-5 sm:p-6 flex flex-col justify-between"
+        style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
+              Quarterly progress
+            </span>
+            <span className="text-xs" style={{ color: 'var(--color-primary)' }}>
+              Q3 window open
+            </span>
+          </div>
+
+          <div className="space-y-3.5 pt-1">
+            {milestones.map((m) => (
+              <div key={m.q} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium" style={{ color: m.active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}>
+                    {m.q} · {m.status}
+                  </span>
+                  <span style={{ color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                    {m.actual}%
+                  </span>
+                </div>
+                <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-2)' }}>
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${m.actual}%`,
+                      background: m.active ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                      opacity: m.active ? 1 : 0.45,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-xs mt-5 pt-3" style={{ borderTop: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
+          Elapsed cycle time: 62% · Projected finish: on track
         </p>
       </div>
 
-      <DemoCursor
-        darkMode={darkMode}
-        from={{ x: '42%', y: '16%' }}
-        to={{ x: '86%', y: '44%' }}
-        delay={0.3}
-        clickAt={1.1}
-      />
-      <DemoToast
-        darkMode={darkMode}
-        delay={1.7}
-        icon={Zap}
-        iconClass="bg-emerald-500/15 text-emerald-400"
-        title="Approved in real-time"
-        body="Synced to Priya's dashboard in 87ms"
-      />
-    </motion.div>
-  );
-}
-
-/* ─── Scene 05 — Track (Admin) ──────────────────────────── */
-
-function TrackScene({ darkMode, reduced }) {
-  const kpis = [
-    { label: 'OKR Alignment', value: '98.4%', color: 'text-emerald-400' },
-    { label: 'Goals Approved', value: '24', color: 'text-violet-400' },
-    { label: 'Audit Events', value: '1,284', color: 'text-cyan-400' },
-  ];
-  return (
-    <motion.div className="absolute inset-0 p-4" {...(reduced ? {} : sceneMotion)}>
-      <div className="h-full flex flex-col gap-2.5">
-        {/* KPI row */}
-        <div className="grid grid-cols-3 gap-2">
-          {kpis.map((kpi, i) => (
-            <motion.div
-              key={kpi.label}
-              className={`p-2.5 rounded-lg border ${
-                darkMode ? 'bg-zinc-900/50 border-zinc-800/50' : 'bg-white border-zinc-200/80'
-              }`}
-              initial={reduced ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: reduced ? 0 : 0.15 + i * 0.1, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span className={`text-[8px] font-bold block uppercase tracking-wider ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                {kpi.label}
-              </span>
-              <span className={`text-xs font-bold block mt-0.5 ${kpi.color}`}>{kpi.value}</span>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Chart */}
-        <div className={`flex-1 rounded-lg border p-3 relative min-h-0 ${
-          darkMode ? 'bg-black/25 border-zinc-800/50' : 'bg-white border-zinc-200/80'
-        }`}>
-          <div className="flex justify-between items-center">
-            <span className={`text-[10px] font-bold ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>
-              Admin Console · Alignment Trajectory
-            </span>
-            <span className="text-[9px] font-bold bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded inline-flex items-center gap-1">
-              <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" /> Live
-            </span>
+      <div
+        className="rounded-2xl p-5 sm:p-6 flex flex-col justify-between"
+        style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
+      >
+        <div className="space-y-3">
+          <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            Latest note
+          </p>
+          <div className="rounded-xl p-3.5 space-y-1.5" style={{ background: 'var(--color-surface-2)' }}>
+            <p className="text-xs font-medium" style={{ color: 'var(--color-text-primary)' }}>
+              Ananya Rao · 14:20
+            </p>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              Moved query caching to production. Checkout p95 dropped from 410 ms to 285 ms this week.
+            </p>
           </div>
-          <div className="absolute inset-x-3 bottom-2 top-9">
-            <svg className="w-full h-full" viewBox="0 0 300 80" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="demo-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={darkMode ? '#8b5cf6' : '#7c3aed'} stopOpacity="0.3" />
-                  <stop offset="100%" stopColor={darkMode ? '#8b5cf6' : '#7c3aed'} stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <motion.path
-                d="M0,65 C30,55 60,45 90,40 C120,35 150,50 180,30 C210,10 240,15 270,8 L300,5 L300,80 L0,80 Z"
-                fill="url(#demo-grad)"
-                initial={reduced ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: reduced ? 0 : 1.2, duration: 0.5 }}
-              />
-              <motion.path
-                d="M0,65 C30,55 60,45 90,40 C120,35 150,50 180,30 C210,10 240,15 270,8 L300,5"
-                fill="none"
-                stroke={darkMode ? '#8b5cf6' : '#7c3aed'}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                initial={reduced ? false : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ delay: reduced ? 0 : 0.35, duration: 1.0, ease: 'easeInOut' }}
-              />
-            </svg>
+          <div className="rounded-xl p-3.5 space-y-1.5" style={{ border: '1px solid var(--color-border)' }}>
+            <p className="text-xs font-medium" style={{ color: 'var(--color-text-primary)' }}>
+              David Okafor · 14:24
+            </p>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              Good progress. Flag the connection pool change if staging latency stays above 250 ms.
+            </p>
           </div>
-
-          {/* Audit notification pop */}
-          <motion.div
-            className={`absolute top-8 right-3 z-10 flex items-start gap-2 p-2.5 rounded-lg border shadow-lg max-w-[190px] ${
-              darkMode ? 'bg-[#16161a]/95 border-emerald-500/25' : 'bg-white border-emerald-300/60'
-            }`}
-            initial={reduced ? false : { opacity: 0, y: -10, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: reduced ? 0 : 1.4, type: 'spring', stiffness: 300, damping: 20 }}
-          >
-            <div className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-              <ShieldCheck size={10} />
-            </div>
-            <div>
-              <p className={`text-[9px] font-bold leading-tight ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
-                Audit log updated
-              </p>
-              <p className={`text-[8px] mt-0.5 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                GOAL_APPROVED · Priya N. · Q3
-              </p>
-            </div>
-          </motion.div>
-
-          <motion.p
-            className={`absolute bottom-2 left-3 text-[9px] font-medium inline-flex items-center gap-1 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: reduced ? 0 : 1.8, duration: 0.4 }}
-          >
-            <TrendingUp size={9} className="text-emerald-400" /> +2.5% alignment this week
-          </motion.p>
         </div>
       </div>
     </motion.div>
   );
 }
 
-/* ─── Main component ────────────────────────────────────── */
+/* ─── Chapter 04: Track ─────────────────────────────────── */
 
-export default function HeroDemo({ darkMode }) {
-  const prefersReducedMotion = useReducedMotion();
-  const [scene, setScene] = useState(prefersReducedMotion ? 4 : 0);
-  const [cycle, setCycle] = useState(0);
-  const [typed, setTyped] = useState(prefersReducedMotion ? RAW_GOAL : '');
-  const [typedAI, setTypedAI] = useState('');
+function TrackFrame() {
+  const stats = [
+    { label: 'Active goals', value: '48', delta: '+6 vs Q2' },
+    { label: 'On-track rate', value: '84%', delta: '+4 pts vs Q2' },
+    { label: 'Audit events', value: '1,284', delta: 'This cycle' },
+  ];
 
-  /* Auto-advance scenes */
-  useEffect(() => {
-    if (prefersReducedMotion) return undefined;
-    const t = setTimeout(() => setScene((s) => (s + 1) % SCENES.length), SCENES[scene].duration);
-    return () => clearTimeout(t);
-  }, [scene, cycle, prefersReducedMotion]);
-
-  /* Typewriter — raw goal in the Create scene */
-  useEffect(() => {
-    if (prefersReducedMotion || scene !== 0) return undefined;
-    setTyped('');
-    let i = 0;
-    const iv = setInterval(() => {
-      i += 1;
-      setTyped(RAW_GOAL.slice(0, i));
-      if (i >= RAW_GOAL.length) clearInterval(iv);
-    }, 26);
-    return () => clearInterval(iv);
-  }, [scene, cycle, prefersReducedMotion]);
-
-  /* Typewriter — AI rewrite in the Enhance scene (starts after the click) */
-  useEffect(() => {
-    if (prefersReducedMotion || scene !== 1) return undefined;
-    setTypedAI('');
-    let iv;
-    const start = setTimeout(() => {
-      let i = 0;
-      iv = setInterval(() => {
-        i += 1;
-        setTypedAI(ENHANCED_GOAL.slice(0, i));
-        if (i >= ENHANCED_GOAL.length) clearInterval(iv);
-      }, 15);
-    }, 1150);
-    return () => { clearTimeout(start); if (iv) clearInterval(iv); };
-  }, [scene, cycle, prefersReducedMotion]);
-
-  const jumpTo = (i) => {
-    setScene(i);
-    setCycle((c) => c + 1); // restart timers even when re-selecting the active scene
-  };
-
-  const active = SCENES[scene];
+  const audit = [
+    { event: 'GOAL_APPROVED', actor: 'David Okafor', time: '2m ago' },
+    { event: 'CHECKIN_LOGGED', actor: 'Ananya Rao', time: '14m ago' },
+  ];
 
   return (
-    <div>
-      {/* Window chrome */}
-      <div className="flex items-center justify-between px-1 pb-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+    <motion.div className="flex flex-col gap-4 h-full" {...frameMotion}>
+      <div className="grid grid-cols-3 gap-3">
+        {stats.map((s) => (
+          <div
+            key={s.label}
+            className="rounded-2xl p-4"
+            style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
+          >
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{s.label}</p>
+            <p
+              className="text-xl sm:text-2xl font-medium mt-1.5"
+              style={{ color: 'var(--color-text-primary)', fontVariantNumeric: 'tabular-nums' }}
+            >
+              {s.value}
+            </p>
+            <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>{s.delta}</p>
           </div>
-          <span className={`text-[10px] font-bold tracking-wide ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-            GoalFlow · Live Product Tour
+        ))}
+      </div>
+
+      <div
+        className="flex-1 rounded-2xl p-5 flex flex-col justify-between min-h-[168px]"
+        style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
+      >
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="text-xs font-medium" style={{ color: 'var(--color-text-primary)' }}>
+            Organization progress (sample Q3 data)
+          </span>
+          <span
+            className="inline-flex items-center gap-1 text-xs font-medium"
+            style={{ color: 'var(--color-success)' }}
+          >
+            <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
+            Ahead of pace
           </span>
         </div>
-        <AnimatePresence mode="wait">
-          <motion.span
-            key={active.id}
-            className={`text-[9px] font-bold px-2 py-1 rounded-md ${
-              darkMode ? 'bg-zinc-800/70 text-zinc-300' : 'bg-zinc-100 text-zinc-600'
-            }`}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2 }}
-          >
-            {`0${scene + 1} · ${active.caption}`}
-          </motion.span>
-        </AnimatePresence>
-      </div>
 
-      {/* Stage */}
-      <div className={`relative h-[320px] xl:h-[350px] overflow-hidden rounded-xl border ${
-        darkMode ? 'bg-zinc-950/60 border-zinc-800/50' : 'bg-zinc-50/80 border-zinc-200/70'
-      }`}>
-        <AnimatePresence initial={false}>
-          {scene === 0 && <CreateScene key="create" darkMode={darkMode} typed={typed} reduced={prefersReducedMotion} />}
-          {scene === 1 && <EnhanceScene key="enhance" darkMode={darkMode} typedAI={typedAI} reduced={prefersReducedMotion} />}
-          {scene === 2 && <SubmitScene key="submit" darkMode={darkMode} />}
-          {scene === 3 && <ApproveScene key="approve" darkMode={darkMode} />}
-          {scene === 4 && <TrackScene key="track" darkMode={darkMode} reduced={prefersReducedMotion} />}
-        </AnimatePresence>
-      </div>
+        <svg className="w-full h-24" viewBox="0 0 420 96" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="24" x2="420" y2="24" style={{ stroke: 'var(--color-border)' }} strokeDasharray="3 4" />
+          <line x1="0" y1="56" x2="420" y2="56" style={{ stroke: 'var(--color-border)' }} strokeDasharray="3 4" />
+          <path
+            d="M0 84 L70 72 L140 60 L210 50 L280 38 L350 26 L420 14"
+            fill="none"
+            style={{ stroke: 'var(--color-text-muted)' }}
+            strokeOpacity="0.4"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+          <path
+            d="M0 80 C48 76 74 62 124 64 C172 66 196 42 246 40 C300 38 340 22 420 10"
+            fill="none"
+            style={{ stroke: 'var(--color-primary)' }}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        </svg>
 
-      {/* Step scrubber */}
-      <div className="grid grid-cols-5 gap-2 px-1 pt-2.5">
-        {SCENES.map((s, i) => (
-          <button
-            key={s.id}
-            onClick={() => jumpTo(i)}
-            aria-label={`Play scene: ${s.caption}`}
-            className="group text-left focus:outline-none"
-          >
-            <span className={`text-[9px] font-bold uppercase tracking-wider transition-colors duration-300 ${
-              i === scene
-                ? (darkMode ? 'text-zinc-100' : 'text-zinc-900')
-                : (darkMode ? 'text-zinc-600 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600')
-            }`}>
-              {s.step}
-            </span>
-            <div className={`mt-1 h-[3px] rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
-              {i === scene ? (
-                <motion.div
-                  key={`${scene}-${cycle}`}
-                  className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-400"
-                  initial={{ width: prefersReducedMotion ? '100%' : '0%' }}
-                  animate={{ width: '100%' }}
-                  transition={{ duration: prefersReducedMotion ? 0 : SCENES[i].duration / 1000, ease: 'linear' }}
-                />
-              ) : (
-                <div className={`h-full rounded-full transition-all duration-300 ${
-                  i < scene ? 'w-full bg-violet-500/30' : 'w-0'
-                }`} />
-              )}
+        <div
+          className="pt-3 mt-3 grid sm:grid-cols-2 gap-2 text-xs"
+          style={{ borderTop: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}
+        >
+          {audit.map((a) => (
+            <div key={a.event} className="flex items-center justify-between gap-2">
+              <span className="font-mono" style={{ color: 'var(--color-text-secondary)' }}>{a.event}</span>
+              <span>{a.actor} · {a.time}</span>
             </div>
-          </button>
-        ))}
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ─── Main showcase component ──────────────────────────── */
+
+export default function HeroDemo() {
+  const prefersReducedMotion = useReducedMotion();
+  const [chapter, setChapter] = useState(prefersReducedMotion ? 3 : 0);
+  const [paused, setPaused] = useState(Boolean(prefersReducedMotion));
+  const [cycle, setCycle] = useState(0);
+
+  useEffect(() => {
+    if (paused || prefersReducedMotion) return undefined;
+    const t = setTimeout(() => {
+      setChapter((c) => (c + 1) % CHAPTERS.length);
+    }, CHAPTERS[chapter].duration);
+    return () => clearTimeout(t);
+  }, [chapter, paused, cycle, prefersReducedMotion]);
+
+  const active = CHAPTERS[chapter];
+
+  const selectChapter = (idx) => {
+    setChapter(idx);
+    setCycle((n) => n + 1);
+  };
+
+  return (
+    <div
+      className="rounded-[28px] p-2.5 sm:p-3.5 transition-colors duration-200"
+      style={{
+        background: 'var(--color-surface-2)',
+        border: '1px solid var(--color-border-strong)',
+        boxShadow: 'var(--shadow-lg)',
+      }}
+    >
+      <div
+        className="rounded-[20px] p-4 sm:p-6"
+        style={{
+          background: 'var(--color-bg)',
+          border: '1px solid var(--color-border)',
+        }}
+      >
+        {/* Minimal player header — no fake traffic lights */}
+        <div className="flex items-center justify-between gap-4 pb-4 mb-4" style={{ borderBottom: '1px solid var(--color-border)' }}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <LogoMark size={20} />
+            <span className="text-xs font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>
+              {active.context}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span
+              className="text-xs hidden sm:inline"
+              style={{ color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums' }}
+            >
+              0{chapter + 1} / 0{CHAPTERS.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Play walkthrough' : 'Pause walkthrough'}
+              className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150"
+              style={{
+                background: 'var(--color-surface)',
+                border: '1px solid var(--color-border-strong)',
+                color: 'var(--color-text-primary)',
+              }}
+            >
+              {paused ? <Play size={13} strokeWidth={1.75} aria-hidden="true" /> : <Pause size={13} strokeWidth={1.75} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Showcase stage */}
+        <div className="min-h-[340px] sm:min-h-[304px] relative">
+          <AnimatePresence mode="wait">
+            {chapter === 0 && <DraftFrame key="draft" />}
+            {chapter === 1 && <ReviewFrame key="review" />}
+            {chapter === 2 && <CheckInFrame key="checkin" />}
+            {chapter === 3 && <TrackFrame key="track" />}
+          </AnimatePresence>
+        </div>
+
+        {/* Chapter scrubber */}
+        <div
+          role="tablist"
+          aria-label="Product walkthrough chapters"
+          className="grid grid-cols-4 gap-2 sm:gap-3 pt-5 mt-5"
+          style={{ borderTop: '1px solid var(--color-border)' }}
+        >
+          {CHAPTERS.map((c, idx) => {
+            const isActive = idx === chapter;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => selectChapter(idx)}
+                className="text-left group focus:outline-none py-1"
+              >
+                <span
+                  className="block text-xs font-medium transition-colors duration-150"
+                  style={{
+                    color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
+                  }}
+                >
+                  <span className="hidden sm:inline mr-1.5" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    0{idx + 1}
+                  </span>
+                  {c.label}
+                </span>
+                <div
+                  className="mt-2 h-[2px] rounded-full overflow-hidden"
+                  style={{ background: 'var(--color-border-strong)' }}
+                >
+                  {isActive ? (
+                    <motion.div
+                      key={`${chapter}-${cycle}-${paused}`}
+                      className="h-full origin-left"
+                      style={{ background: 'var(--color-primary)' }}
+                      initial={{ scaleX: paused || prefersReducedMotion ? 1 : 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{
+                        duration: paused || prefersReducedMotion ? 0 : c.duration / 1000,
+                        ease: 'linear',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="h-full"
+                      style={{
+                        background: idx < chapter ? 'var(--color-text-secondary)' : 'transparent',
+                        opacity: idx < chapter ? 0.35 : 0,
+                      }}
+                    />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

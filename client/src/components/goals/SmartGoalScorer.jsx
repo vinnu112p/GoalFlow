@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Sparkles, ArrowRight, HelpCircle, CheckCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { aiService } from '../../services/ai.service';
 
 export const SmartGoalScorer = ({ title, description, target, uom, targetDate, onApplyRewrite }) => {
@@ -74,15 +74,21 @@ export const SmartGoalScorer = ({ title, description, target, uom, targetDate, o
   };
 
   return (
-    <div className="mt-4 p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/30 backdrop-blur-sm transition-all duration-300">
+    <div
+      className="mt-4 p-4 rounded-xl transition-colors duration-150"
+      style={{
+        background: 'var(--color-surface-2)',
+        border: '1px solid var(--color-border)',
+      }}
+    >
       <div className="flex items-center justify-between mb-3">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300">
-          <Sparkles size={14} className="text-violet-500 animate-pulse" />
-          AI SMART Assistant
+        <span className="flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--color-text-primary)' }}>
+          <CheckCircle2 size={14} strokeWidth={1.5} style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
+          SMART Goal Check
         </span>
         {loading && (
-          <span className="text-[10px] text-gray-400 animate-pulse flex items-center gap-1">
-            Analyzing...
+          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+            Scoring...
           </span>
         )}
       </div>
@@ -140,13 +146,20 @@ export const SmartGoalScorer = ({ title, description, target, uom, targetDate, o
                 <button
                   type="button"
                   onClick={() => onApplyRewrite(evaluation.rewriteSuggestion)}
-                  className="text-[10px] text-violet-500 hover:text-violet-600 font-semibold flex items-center gap-0.5 hover:underline transition-all"
+                  className="text-xs font-medium flex items-center gap-1 hover:underline transition-opacity"
+                  style={{ color: 'var(--color-primary)' }}
                 >
-                  Apply Rewrite <ArrowRight size={10} />
+                  Apply suggestion <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
-              <p className="text-xs text-gray-800 dark:text-gray-200 font-medium italic border-l-2 border-violet-500 pl-2 py-0.5">
-                "{evaluation.rewriteSuggestion}"
+              <p
+                className="text-xs font-normal pl-3 py-0.5"
+                style={{
+                  color: 'var(--color-text-primary)',
+                  borderLeft: '2px solid var(--color-primary)',
+                }}
+              >
+                “{evaluation.rewriteSuggestion}”
               </p>
             </div>
           )}

@@ -63,7 +63,10 @@ export const NotificationCenter = () => {
     <div className="relative" ref={dropdownRef}>
       {/* Trigger Bell Button */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
+        aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+        aria-expanded={isOpen}
         className="w-9 h-9 rounded-xl flex items-center justify-center
                    transition-all duration-200 hover:scale-105 relative"
         style={{
@@ -73,7 +76,7 @@ export const NotificationCenter = () => {
         }}
         title="Notifications"
       >
-        <Bell size={15} />
+        <Bell size={15} aria-hidden="true" />
         
         {/* Pulsing Badge */}
         <AnimatePresence>
