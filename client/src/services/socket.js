@@ -2,10 +2,23 @@ import { io } from 'socket.io-client';
 
 let socket = null;
 
+function resolveSocketUrl() {
+  if (import.meta.env.VITE_SOCKET_URL) {
+    return import.meta.env.VITE_SOCKET_URL;
+  }
+  const apiUrl = import.meta.env.VITE_API_URL;
+  if (apiUrl && /^https?:\/\//i.test(apiUrl)) {
+    try {
+      return new URL(apiUrl).origin;
+    } catch (_) {}
+  }
+  return import.meta.env.DEV ? 'http://localhost:5000' : '';
+}
+
 export function connectSocket(userId) {
-  // Determine URL: fall back to port 5000 if running locally or VITE_SOCKET_URL is missing
-  const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
-  
+  const socketUrl = resolveSocketUrl();
+  if (!socketUrl) return null;
+
   socket = io(socketUrl, {
     withCredentials: true,
     transports: ['websocket', 'polling'],
