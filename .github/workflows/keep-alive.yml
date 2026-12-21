@@ -1,0 +1,46 @@
+name: Keep Render Alive
+
+on:
+  schedule:
+    # Every 10 minutes, offset off the top of the hour to reduce GitHub queue delays
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keep-render-alive
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Render health endpoint
+        env:
+          RENDER_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL || secrets.RENDER_HEALTH_URL }}
+        run: |
+          if [ -z "$RENDER_HEALTH_URL" ]; then
+            echo "::warning::RENDER_HEALTH_URL is not set. Add it in Repo Settings -> Secrets and variables -> Actions -> Variables (e.g. https://your-service.onrender.com/api/v1/health)."
+            exit 0
+          fi
+
+          case "$RENDER_HEALTH_URL" in
+            https://*) ;;
+            *)
+              echo "::error::RENDER_HEALTH_URL must start with https://"
+              exit 1
+              ;;
+          esac
+
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            --max-time 60 \
+            --retry 1 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            "$RENDER_HEALTH_URL")
+
+          echo "HTTP $STATUS from health endpoint"
+          test "$STATUS" -ge 200 -a "$STATUS" -lt 300
